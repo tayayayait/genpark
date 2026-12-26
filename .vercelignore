@@ -1,0 +1,12 @@
+.env*
+.git/
+.next/
+node_modules/
+data/runtime-cache/
+data/probe/
+data/live-snapshot.*.tmp
+blender/output/
+public/brand/
+implementation_plan.md
+상세서.md
+*.tsbuildinfo

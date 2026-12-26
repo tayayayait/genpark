@@ -1,0 +1,831 @@
+{
+  "generatedAt": "2026-12-25T07:39:04.008Z",
+  "geocoder": "NAVER Cloud Platform Maps Geocoding API v2",
+  "places": {
+    "seoul-gangnam::라이브치과병원": {
+      "name": "라이브치과병원",
+      "region": "seoul-gangnam",
+      "coords": [
+        127.030285,
+        37.505588
+      ],
+      "roadAddress": "서울특별시 강남구 논현로105길 48 라이브빌딩, 라이브빌딩 1~2층 (역삼동)",
+      "shortRoadAddress": "서울특별시 강남구 논현로105길 48 라이브빌딩",
+      "jibunAddress": "서울특별시 강남구 역삼동 604-1 라이브빌딩"
+    },
+    "seoul-gangnam::라이브치과병원서울강남": {
+      "name": "라이브치과병원",
+      "region": "seoul-gangnam",
+      "coords": [
+        127.030285,
+        37.505588
+      ],
+      "roadAddress": "서울특별시 강남구 논현로105길 48 라이브빌딩, 라이브빌딩 1~2층 (역삼동)",
+      "shortRoadAddress": "서울특별시 강남구 논현로105길 48 라이브빌딩",
+      "jibunAddress": "서울특별시 강남구 역삼동 604-1 라이브빌딩"
+    },
+    "seoul-gangnam::강남새로치과": {
+      "name": "강남새로치과",
+      "region": "seoul-gangnam",
+      "coords": [
+        127.026849,
+        37.500814
+      ],
+      "roadAddress": "서울특별시 강남구 강남대로 428 만이빌딩, 만이빌딩 7·10층 (역삼동)",
+      "shortRoadAddress": "서울특별시 강남구 강남대로 428 만이빌딩",
+      "jibunAddress": "서울특별시 강남구 역삼동 815-4 만이빌딩"
+    },
+    "seoul-gangnam::강남새로치과의원": {
+      "name": "강남새로치과",
+      "region": "seoul-gangnam",
+      "coords": [
+        127.026849,
+        37.500814
+      ],
+      "roadAddress": "서울특별시 강남구 강남대로 428 만이빌딩, 만이빌딩 7·10층 (역삼동)",
+      "shortRoadAddress": "서울특별시 강남구 강남대로 428 만이빌딩",
+      "jibunAddress": "서울특별시 강남구 역삼동 815-4 만이빌딩"
+    },
+    "seoul-gangnam::워싱턴치과교정과치과의원": {
+      "name": "워싱턴치과교정과치과의원",
+      "region": "seoul-gangnam",
+      "coords": [
+        127.026096,
+        37.498948
+      ],
+      "roadAddress": "서울특별시 서초구 서초대로77길 15 대경빌딩, 대경빌딩 2층 (강남역 9번 출구)",
+      "shortRoadAddress": "서울특별시 서초구 서초대로77길 15 대경빌딩",
+      "jibunAddress": "서울특별시 서초구 서초동 1317-5 대경빌딩"
+    },
+    "seoul-gangnam::워싱턴치과교정과": {
+      "name": "워싱턴치과교정과치과의원",
+      "region": "seoul-gangnam",
+      "coords": [
+        127.026096,
+        37.498948
+      ],
+      "roadAddress": "서울특별시 서초구 서초대로77길 15 대경빌딩, 대경빌딩 2층 (강남역 9번 출구)",
+      "shortRoadAddress": "서울특별시 서초구 서초대로77길 15 대경빌딩",
+      "jibunAddress": "서울특별시 서초구 서초동 1317-5 대경빌딩"
+    },
+    "seoul-gangnam::강남레옹치과": {
+      "name": "강남레옹치과",
+      "region": "seoul-gangnam",
+      "coords": [
+        127.026354,
+        37.499553
+      ],
+      "roadAddress": "서울특별시 서초구 강남대로 415 대동빌딩, 대동빌딩 4층 (강남역 10번 출구)",
+      "shortRoadAddress": "서울특별시 서초구 강남대로 415 대동빌딩",
+      "jibunAddress": "서울특별시 서초구 서초동 1306-8 대동빌딩"
+    },
+    "seoul-gangnam::강남레옹치과의원": {
+      "name": "강남레옹치과",
+      "region": "seoul-gangnam",
+      "coords": [
+        127.026354,
+        37.499553
+      ],
+      "roadAddress": "서울특별시 서초구 강남대로 415 대동빌딩, 대동빌딩 4층 (강남역 10번 출구)",
+      "shortRoadAddress": "서울특별시 서초구 강남대로 415 대동빌딩",
+      "jibunAddress": "서울특별시 서초구 서초동 1306-8 대동빌딩"
+    },
+    "seoul-gangnam::gbc치과의원": {
+      "name": "GBC치과의원",
+      "region": "seoul-gangnam",
+      "coords": [
+        127.021476,
+        37.517322
+      ],
+      "roadAddress": "서울특별시 강남구 도산대로 119, K타워 15·17층 (신사동)",
+      "shortRoadAddress": "서울특별시 강남구 도산대로 119",
+      "jibunAddress": "서울특별시 강남구 신사동 514-2"
+    },
+    "seoul-gangnam::플란치과의원서울본점": {
+      "name": "GBC치과의원",
+      "region": "seoul-gangnam",
+      "coords": [
+        127.021476,
+        37.517322
+      ],
+      "roadAddress": "서울특별시 강남구 도산대로 119, K타워 15·17층 (신사동)",
+      "shortRoadAddress": "서울특별시 강남구 도산대로 119",
+      "jibunAddress": "서울특별시 강남구 신사동 514-2"
+    },
+    "seoul-gangnam::플란치과": {
+      "name": "GBC치과의원",
+      "region": "seoul-gangnam",
+      "coords": [
+        127.021476,
+        37.517322
+      ],
+      "roadAddress": "서울특별시 강남구 도산대로 119, K타워 15·17층 (신사동)",
+      "shortRoadAddress": "서울특별시 강남구 도산대로 119",
+      "jibunAddress": "서울특별시 강남구 신사동 514-2"
+    },
+    "seoul-gangnam::퍼펙트치과강남역점": {
+      "name": "퍼펙트치과 강남역점",
+      "region": "seoul-gangnam",
+      "coords": [
+        127.030009,
+        37.497925
+      ],
+      "roadAddress": "서울특별시 강남구 테헤란로4길 5 해암빌딩, 해암빌딩 4층 (강남역 1번 출구)",
+      "shortRoadAddress": "서울특별시 강남구 테헤란로4길 5 해암빌딩",
+      "jibunAddress": "서울특별시 강남구 역삼동 824-17 해암빌딩"
+    },
+    "seoul-gangnam::퍼펙트치과의원강남역점": {
+      "name": "퍼펙트치과 강남역점",
+      "region": "seoul-gangnam",
+      "coords": [
+        127.030009,
+        37.497925
+      ],
+      "roadAddress": "서울특별시 강남구 테헤란로4길 5 해암빌딩, 해암빌딩 4층 (강남역 1번 출구)",
+      "shortRoadAddress": "서울특별시 강남구 테헤란로4길 5 해암빌딩",
+      "jibunAddress": "서울특별시 강남구 역삼동 824-17 해암빌딩"
+    },
+    "seoul-gangnam::하루플란트치과": {
+      "name": "하루플란트치과",
+      "region": "seoul-gangnam",
+      "coords": [
+        127.026531,
+        37.499162
+      ],
+      "roadAddress": "서울특별시 서초구 강남대로 411, DS타워 6~10·14층 (강남역 10번 출구)",
+      "shortRoadAddress": "서울특별시 서초구 강남대로 411",
+      "jibunAddress": "서울특별시 서초구 서초동 1318"
+    },
+    "seoul-gangnam::하루플란트치과의원": {
+      "name": "하루플란트치과",
+      "region": "seoul-gangnam",
+      "coords": [
+        127.026531,
+        37.499162
+      ],
+      "roadAddress": "서울특별시 서초구 강남대로 411, DS타워 6~10·14층 (강남역 10번 출구)",
+      "shortRoadAddress": "서울특별시 서초구 강남대로 411",
+      "jibunAddress": "서울특별시 서초구 서초동 1318"
+    },
+    "seoul-gangnam::킹콩치과의원": {
+      "name": "킹콩치과의원",
+      "region": "seoul-gangnam",
+      "coords": [
+        127.028608,
+        37.497822
+      ],
+      "roadAddress": "서울특별시 강남구 강남대로 390 미진프라자, 미진프라자 (역삼동)",
+      "shortRoadAddress": "서울특별시 강남구 강남대로 390 미진프라자",
+      "jibunAddress": "서울특별시 강남구 역삼동 825 미진프라자"
+    },
+    "seoul-gangnam::킹콩치과": {
+      "name": "킹콩치과의원",
+      "region": "seoul-gangnam",
+      "coords": [
+        127.028608,
+        37.497822
+      ],
+      "roadAddress": "서울특별시 강남구 강남대로 390 미진프라자, 미진프라자 (역삼동)",
+      "shortRoadAddress": "서울특별시 강남구 강남대로 390 미진프라자",
+      "jibunAddress": "서울특별시 강남구 역삼동 825 미진프라자"
+    },
+    "seoul-gangnam::강흥석치과": {
+      "name": "강흥석 치과",
+      "region": "seoul-gangnam",
+      "coords": [
+        127.063009,
+        37.499191
+      ],
+      "roadAddress": "서울특별시 강남구 도곡로 516, 대치역 3·4번 출구 인근 (대치동)",
+      "shortRoadAddress": "서울특별시 강남구 도곡로 516",
+      "jibunAddress": "서울특별시 강남구 대치동 990"
+    },
+    "seoul-gangnam::강흥석치과의원": {
+      "name": "강흥석 치과",
+      "region": "seoul-gangnam",
+      "coords": [
+        127.063009,
+        37.499191
+      ],
+      "roadAddress": "서울특별시 강남구 도곡로 516, 대치역 3·4번 출구 인근 (대치동)",
+      "shortRoadAddress": "서울특별시 강남구 도곡로 516",
+      "jibunAddress": "서울특별시 강남구 대치동 990"
+    },
+    "seoul-gangnam::강남미라인치과의원": {
+      "name": "강남미라인치과의원",
+      "region": "seoul-gangnam",
+      "coords": [
+        127.028339,
+        37.505919
+      ],
+      "roadAddress": "서울특별시 강남구 봉은사로 129 거평타운오피스텔, 거평타운 지하 1층 (논현동)",
+      "shortRoadAddress": "서울특별시 강남구 봉은사로 129 거평타운오피스텔",
+      "jibunAddress": "서울특별시 강남구 논현동 203-1 거평타운오피스텔"
+    },
+    "seoul-gangnam::투데이치과": {
+      "name": "투데이치과",
+      "region": "seoul-gangnam",
+      "coords": [
+        127.035504,
+        37.500023
+      ],
+      "roadAddress": "서울특별시 강남구 테헤란로 146 현익빌딩, 현익빌딩 8층 (역삼동)",
+      "shortRoadAddress": "서울특별시 강남구 테헤란로 146 현익빌딩",
+      "jibunAddress": "서울특별시 강남구 역삼동 736-6 현익빌딩"
+    },
+    "seoul-gangnam::투데이치과의원": {
+      "name": "투데이치과",
+      "region": "seoul-gangnam",
+      "coords": [
+        127.035504,
+        37.500023
+      ],
+      "roadAddress": "서울특별시 강남구 테헤란로 146 현익빌딩, 현익빌딩 8층 (역삼동)",
+      "shortRoadAddress": "서울특별시 강남구 테헤란로 146 현익빌딩",
+      "jibunAddress": "서울특별시 강남구 역삼동 736-6 현익빌딩"
+    },
+    "seoul-gangnam::화이트드림치과의원강남": {
+      "name": "화이트드림치과의원 강남",
+      "region": "seoul-gangnam",
+      "coords": [
+        127.025752,
+        37.499554
+      ],
+      "roadAddress": "서울특별시 서초구 서초대로77길 17 BLOCK77, BLOCK77 5층 (서초동)",
+      "shortRoadAddress": "서울특별시 서초구 서초대로77길 17 BLOCK77",
+      "jibunAddress": "서울특별시 서초구 서초동 1307-21 BLOCK77"
+    },
+    "seoul-gangnam::화이트드림치과의원강남점": {
+      "name": "화이트드림치과의원 강남",
+      "region": "seoul-gangnam",
+      "coords": [
+        127.025752,
+        37.499554
+      ],
+      "roadAddress": "서울특별시 서초구 서초대로77길 17 BLOCK77, BLOCK77 5층 (서초동)",
+      "shortRoadAddress": "서울특별시 서초구 서초대로77길 17 BLOCK77",
+      "jibunAddress": "서울특별시 서초구 서초동 1307-21 BLOCK77"
+    },
+    "seoul-gangnam::더이음치과": {
+      "name": "더이음치과",
+      "region": "seoul-gangnam",
+      "coords": [
+        127.063553,
+        37.507012
+      ],
+      "roadAddress": "서울특별시 강남구 영동대로 421 삼탄빌딩, 삼탄빌딩 2층 (대치동)",
+      "shortRoadAddress": "서울특별시 강남구 영동대로 421 삼탄빌딩",
+      "jibunAddress": "서울특별시 강남구 대치동 947-3 삼탄빌딩"
+    },
+    "seoul-gangnam::더이음치과의원": {
+      "name": "더이음치과",
+      "region": "seoul-gangnam",
+      "coords": [
+        127.063553,
+        37.507012
+      ],
+      "roadAddress": "서울특별시 강남구 영동대로 421 삼탄빌딩, 삼탄빌딩 2층 (대치동)",
+      "shortRoadAddress": "서울특별시 강남구 영동대로 421 삼탄빌딩",
+      "jibunAddress": "서울특별시 강남구 대치동 947-3 삼탄빌딩"
+    },
+    "seoul-gangnam::보아치과": {
+      "name": "보아치과",
+      "region": "seoul-gangnam",
+      "coords": [
+        127.028768,
+        37.498692
+      ],
+      "roadAddress": "서울특별시 강남구 테헤란로 107 메디타워, 메디타워 4층 (역삼동)",
+      "shortRoadAddress": "서울특별시 강남구 테헤란로 107 메디타워",
+      "jibunAddress": "서울특별시 강남구 역삼동 822-2 메디타워"
+    },
+    "seoul-gangnam::보아치과의원": {
+      "name": "보아치과",
+      "region": "seoul-gangnam",
+      "coords": [
+        127.028768,
+        37.498692
+      ],
+      "roadAddress": "서울특별시 강남구 테헤란로 107 메디타워, 메디타워 4층 (역삼동)",
+      "shortRoadAddress": "서울특별시 강남구 테헤란로 107 메디타워",
+      "jibunAddress": "서울특별시 강남구 역삼동 822-2 메디타워"
+    },
+    "seoul-gangnam::연세레이치과의원": {
+      "name": "연세레이치과의원",
+      "region": "seoul-gangnam",
+      "coords": [
+        127.061877,
+        37.493385
+      ],
+      "roadAddress": "서울특별시 강남구 남부순환로 2936 윈플러스상가, 윈플러스상가 2층 (대치동)",
+      "shortRoadAddress": "서울특별시 강남구 남부순환로 2936 윈플러스상가",
+      "jibunAddress": "서울특별시 강남구 대치동 507 윈플러스상가"
+    },
+    "seoul-gangnam::강남역젊어지는치과": {
+      "name": "강남역 젊어지는치과",
+      "region": "seoul-gangnam",
+      "coords": [
+        127.026712,
+        37.498786
+      ],
+      "roadAddress": "서울특별시 서초구 강남대로 405 통영빌딩, 통영빌딩 5·9·12층 (강남역 10번 출구)",
+      "shortRoadAddress": "서울특별시 서초구 강남대로 405 통영빌딩",
+      "jibunAddress": "서울특별시 서초구 서초동 1318-2 통영빌딩"
+    },
+    "seoul-gangnam::젊어지는치과": {
+      "name": "강남역 젊어지는치과",
+      "region": "seoul-gangnam",
+      "coords": [
+        127.026712,
+        37.498786
+      ],
+      "roadAddress": "서울특별시 서초구 강남대로 405 통영빌딩, 통영빌딩 5·9·12층 (강남역 10번 출구)",
+      "shortRoadAddress": "서울특별시 서초구 강남대로 405 통영빌딩",
+      "jibunAddress": "서울특별시 서초구 서초동 1318-2 통영빌딩"
+    },
+    "seoul-gangnam::젊어지는치과의원": {
+      "name": "강남역 젊어지는치과",
+      "region": "seoul-gangnam",
+      "coords": [
+        127.026712,
+        37.498786
+      ],
+      "roadAddress": "서울특별시 서초구 강남대로 405 통영빌딩, 통영빌딩 5·9·12층 (강남역 10번 출구)",
+      "shortRoadAddress": "서울특별시 서초구 강남대로 405 통영빌딩",
+      "jibunAddress": "서울특별시 서초구 서초동 1318-2 통영빌딩"
+    },
+    "seoul-gangnam::원진치과의원강남": {
+      "name": "원진치과의원 강남",
+      "region": "seoul-gangnam",
+      "coords": [
+        127.028608,
+        37.497822
+      ],
+      "roadAddress": "서울특별시 강남구 강남대로 390 미진프라자, 미진프라자 13층 (역삼동)",
+      "shortRoadAddress": "서울특별시 강남구 강남대로 390 미진프라자",
+      "jibunAddress": "서울특별시 강남구 역삼동 825 미진프라자"
+    },
+    "seoul-gangnam::원진치과의원": {
+      "name": "원진치과의원 강남",
+      "region": "seoul-gangnam",
+      "coords": [
+        127.028608,
+        37.497822
+      ],
+      "roadAddress": "서울특별시 강남구 강남대로 390 미진프라자, 미진프라자 13층 (역삼동)",
+      "shortRoadAddress": "서울특별시 강남구 강남대로 390 미진프라자",
+      "jibunAddress": "서울특별시 강남구 역삼동 825 미진프라자"
+    },
+    "seoul-gangnam::클레어치과의원": {
+      "name": "클레어치과의원",
+      "region": "seoul-gangnam",
+      "coords": [
+        127.048434,
+        37.504991
+      ],
+      "roadAddress": "서울특별시 강남구 선릉로 507, 부일타워 4층 (역삼동)",
+      "shortRoadAddress": "서울특별시 강남구 선릉로 507",
+      "jibunAddress": "서울특별시 강남구 역삼동 705-26"
+    },
+    "gg-bundang::연세으뜸치과의원": {
+      "name": "연세으뜸치과의원",
+      "region": "gg-bundang",
+      "coords": [
+        127.113315,
+        37.37806
+      ],
+      "roadAddress": "경기도 성남시 분당구 백현로101번길 25 수내프라자, 수내프라자 2층 (수내동)",
+      "shortRoadAddress": "경기도 성남시 분당구 백현로101번길 25 수내프라자",
+      "jibunAddress": "경기도 성남시 분당구 수내동 18-2 수내프라자"
+    },
+    "gg-bundang::엘치과의원": {
+      "name": "엘치과의원",
+      "region": "gg-bundang",
+      "coords": [
+        127.129858,
+        37.411158
+      ],
+      "roadAddress": "경기도 성남시 분당구 성남대로916번길 7 서일빌딩, 서일빌딩 104호 (야탑동)",
+      "shortRoadAddress": "경기도 성남시 분당구 성남대로916번길 7 서일빌딩",
+      "jibunAddress": "경기도 성남시 분당구 야탑동 366-3 서일빌딩"
+    },
+    "gg-bundang::리유치과": {
+      "name": "리유치과",
+      "region": "gg-bundang",
+      "coords": [
+        127.107718,
+        37.365335
+      ],
+      "roadAddress": "경기도 성남시 분당구 성남대로331번길 3-3 젤존타워III, 젤존타워3 7층 (정자동)",
+      "shortRoadAddress": "경기도 성남시 분당구 성남대로331번길 3-3 젤존타워III",
+      "jibunAddress": "경기도 성남시 분당구 정자동 156-1 젤존타워III"
+    },
+    "gg-bundang::리유치과의원": {
+      "name": "리유치과",
+      "region": "gg-bundang",
+      "coords": [
+        127.107718,
+        37.365335
+      ],
+      "roadAddress": "경기도 성남시 분당구 성남대로331번길 3-3 젤존타워III, 젤존타워3 7층 (정자동)",
+      "shortRoadAddress": "경기도 성남시 분당구 성남대로331번길 3-3 젤존타워III",
+      "jibunAddress": "경기도 성남시 분당구 정자동 156-1 젤존타워III"
+    },
+    "gg-bundang::연세위드치과의원": {
+      "name": "연세위드치과의원",
+      "region": "gg-bundang",
+      "coords": [
+        127.124372,
+        37.385374
+      ],
+      "roadAddress": "경기도 성남시 분당구 서현로210번길 19 센트로빌딩, 센트로빌딩 4~5층 (서현동)",
+      "shortRoadAddress": "경기도 성남시 분당구 서현로210번길 19 센트로빌딩",
+      "jibunAddress": "경기도 성남시 분당구 서현동 247-6 센트로빌딩"
+    },
+    "gg-bundang::연세꿈꾸는치과의원분당점": {
+      "name": "연세꿈꾸는치과의원 분당점",
+      "region": "gg-bundang",
+      "coords": [
+        127.105608,
+        37.370702
+      ],
+      "roadAddress": "경기도 성남시 분당구 정자일로 227 백궁지엔느주차전용빌딩, 백궁지엔느 7층 (정자동)",
+      "shortRoadAddress": "경기도 성남시 분당구 정자일로 227 백궁지엔느주차전용빌딩",
+      "jibunAddress": "경기도 성남시 분당구 정자동 12-1 백궁지엔느주차전용빌딩"
+    },
+    "gg-bundang::연세꿈꾸는치과의원": {
+      "name": "연세꿈꾸는치과의원 분당점",
+      "region": "gg-bundang",
+      "coords": [
+        127.105608,
+        37.370702
+      ],
+      "roadAddress": "경기도 성남시 분당구 정자일로 227 백궁지엔느주차전용빌딩, 백궁지엔느 7층 (정자동)",
+      "shortRoadAddress": "경기도 성남시 분당구 정자일로 227 백궁지엔느주차전용빌딩",
+      "jibunAddress": "경기도 성남시 분당구 정자동 12-1 백궁지엔느주차전용빌딩"
+    },
+    "gg-bundang::더서울치과": {
+      "name": "더서울치과",
+      "region": "gg-bundang",
+      "coords": [
+        127.127444,
+        37.439205
+      ],
+      "roadAddress": "경기도 성남시 수정구 성남대로 1225 강원빌딩, 강원빌딩 2~3층 (태평역 인근)",
+      "shortRoadAddress": "경기도 성남시 수정구 성남대로 1225 강원빌딩",
+      "jibunAddress": "경기도 성남시 수정구 수진동 4538-2 강원빌딩"
+    },
+    "gg-bundang::더서울치과의원": {
+      "name": "더서울치과",
+      "region": "gg-bundang",
+      "coords": [
+        127.127444,
+        37.439205
+      ],
+      "roadAddress": "경기도 성남시 수정구 성남대로 1225 강원빌딩, 강원빌딩 2~3층 (태평역 인근)",
+      "shortRoadAddress": "경기도 성남시 수정구 성남대로 1225 강원빌딩",
+      "jibunAddress": "경기도 성남시 수정구 수진동 4538-2 강원빌딩"
+    },
+    "gg-bundang::분당서울대학교병원치과": {
+      "name": "분당서울대학교병원 치과",
+      "region": "gg-bundang",
+      "coords": [
+        127.123407,
+        37.351669
+      ],
+      "roadAddress": "경기도 성남시 분당구 구미로173번길 82 분당서울대학교병원, 분당서울대학교병원 (구미동)",
+      "shortRoadAddress": "경기도 성남시 분당구 구미로173번길 82 분당서울대학교병원",
+      "jibunAddress": "경기도 성남시 분당구 구미동 300 분당서울대학교병원"
+    },
+    "gg-bundang::분당서울대학교병원": {
+      "name": "분당서울대학교병원 치과",
+      "region": "gg-bundang",
+      "coords": [
+        127.123407,
+        37.351669
+      ],
+      "roadAddress": "경기도 성남시 분당구 구미로173번길 82 분당서울대학교병원, 분당서울대학교병원 (구미동)",
+      "shortRoadAddress": "경기도 성남시 분당구 구미로173번길 82 분당서울대학교병원",
+      "jibunAddress": "경기도 성남시 분당구 구미동 300 분당서울대학교병원"
+    },
+    "busan-haeundae::금강치과": {
+      "name": "금강치과",
+      "region": "busan-haeundae",
+      "coords": [
+        129.183277,
+        35.169176
+      ],
+      "roadAddress": "부산광역시 해운대구 좌동순환로 301 금강빌딩, 201호 (좌동)",
+      "shortRoadAddress": "부산광역시 해운대구 좌동순환로 301 금강빌딩",
+      "jibunAddress": "부산광역시 해운대구 좌동 1443-2 금강빌딩"
+    },
+    "busan-haeundae::금강치과의원": {
+      "name": "금강치과",
+      "region": "busan-haeundae",
+      "coords": [
+        129.183277,
+        35.169176
+      ],
+      "roadAddress": "부산광역시 해운대구 좌동순환로 301 금강빌딩, 201호 (좌동)",
+      "shortRoadAddress": "부산광역시 해운대구 좌동순환로 301 금강빌딩",
+      "jibunAddress": "부산광역시 해운대구 좌동 1443-2 금강빌딩"
+    },
+    "busan-haeundae::해운대로치과의원": {
+      "name": "해운대로치과의원",
+      "region": "busan-haeundae",
+      "coords": [
+        129.166638,
+        35.163162
+      ],
+      "roadAddress": "부산광역시 해운대구 해운대해변로 335 CFC빌딩, CFC빌딩 2~3층 (중동)",
+      "shortRoadAddress": "부산광역시 해운대구 해운대해변로 335 CFC빌딩",
+      "jibunAddress": "부산광역시 해운대구 중동 1223-3 CFC빌딩"
+    },
+    "busan-haeundae::더화이트치과의원": {
+      "name": "더화이트치과의원",
+      "region": "busan-haeundae",
+      "coords": [
+        129.159814,
+        35.163883
+      ],
+      "roadAddress": "부산광역시 해운대구 해운대로 632 깨끗한빌딩, 깨끗한빌딩 6층 (우동)",
+      "shortRoadAddress": "부산광역시 해운대구 해운대로 632 깨끗한빌딩",
+      "jibunAddress": "부산광역시 해운대구 우동 602-5 깨끗한빌딩"
+    },
+    "busan-haeundae::센텀하트치과의원": {
+      "name": "센텀하트치과의원",
+      "region": "busan-haeundae",
+      "coords": [
+        129.13153,
+        35.167833
+      ],
+      "roadAddress": "부산광역시 해운대구 센텀2로 10 센텀메디컬센타, 센텀메디컬센타 202호 (우동)",
+      "shortRoadAddress": "부산광역시 해운대구 센텀2로 10 센텀메디컬센타",
+      "jibunAddress": "부산광역시 해운대구 우동 1518 센텀메디컬센타"
+    },
+    "busan-haeundae::뉴욕스마일치과의원": {
+      "name": "뉴욕스마일 치과의원",
+      "region": "busan-haeundae",
+      "coords": [
+        129.174951,
+        35.171952
+      ],
+      "roadAddress": "부산광역시 해운대구 좌동로 88 울트라타워, 울트라타워 9층 (좌동)",
+      "shortRoadAddress": "부산광역시 해운대구 좌동로 88 울트라타워",
+      "jibunAddress": "부산광역시 해운대구 좌동 1461-1 울트라타워"
+    },
+    "busan-haeundae::서울하이안치과의원해운대점": {
+      "name": "서울하이안치과의원 해운대점",
+      "region": "busan-haeundae",
+      "coords": [
+        129.177667,
+        35.169587
+      ],
+      "roadAddress": "부산광역시 해운대구 해운대로 814 세종월드프라자, 세종월드프라자 B동 5층 (좌동)",
+      "shortRoadAddress": "부산광역시 해운대구 해운대로 814 세종월드프라자",
+      "jibunAddress": "부산광역시 해운대구 좌동 1479-3 세종월드프라자"
+    },
+    "busan-haeundae::서울하이안치과의원": {
+      "name": "서울하이안치과의원 해운대점",
+      "region": "busan-haeundae",
+      "coords": [
+        129.177667,
+        35.169587
+      ],
+      "roadAddress": "부산광역시 해운대구 해운대로 814 세종월드프라자, 세종월드프라자 B동 5층 (좌동)",
+      "shortRoadAddress": "부산광역시 해운대구 해운대로 814 세종월드프라자",
+      "jibunAddress": "부산광역시 해운대구 좌동 1479-3 세종월드프라자"
+    },
+    "daegu-suseong::삼성연합치과의원": {
+      "name": "삼성연합치과의원",
+      "region": "daegu-suseong",
+      "coords": [
+        128.706916,
+        35.839947
+      ],
+      "roadAddress": "대구광역시 수성구 달구벌대로 3204, 형보빌딩 5층 (신매역 인근)",
+      "shortRoadAddress": "대구광역시 수성구 달구벌대로 3204",
+      "jibunAddress": "대구광역시 수성구 신매동 567-60"
+    },
+    "daegu-suseong::아이큰숲치과의원": {
+      "name": "아이큰숲치과의원",
+      "region": "daegu-suseong",
+      "coords": [
+        128.611316,
+        35.860603
+      ],
+      "roadAddress": "대구광역시 수성구 달구벌대로 2273, 수성메디칼센터 6층 (수성동4가)",
+      "shortRoadAddress": "대구광역시 수성구 달구벌대로 2273",
+      "jibunAddress": "대구광역시 수성구 수성동4가 1231-8"
+    },
+    "daegu-suseong::마카온치과의원": {
+      "name": "마카온치과의원",
+      "region": "daegu-suseong",
+      "coords": [
+        128.6352,
+        35.858415
+      ],
+      "roadAddress": "대구광역시 수성구 달구벌대로 2492, 2층 (범어동)",
+      "shortRoadAddress": "대구광역시 수성구 달구벌대로 2492",
+      "jibunAddress": "대구광역시 수성구 범어동 198-5"
+    },
+    "daegu-suseong::수성아이비치과": {
+      "name": "수성아이비치과",
+      "region": "daegu-suseong",
+      "coords": [
+        128.61607,
+        35.853973
+      ],
+      "roadAddress": "대구광역시 수성구 명덕로 422, 엠지뉴턴빌딩 8층 (수성동2가)",
+      "shortRoadAddress": "대구광역시 수성구 명덕로 422",
+      "jibunAddress": "대구광역시 수성구 수성동2가 64-1"
+    },
+    "daegu-suseong::굿티스치과의원": {
+      "name": "굿티스치과의원",
+      "region": "daegu-suseong",
+      "coords": [
+        128.616647,
+        35.860161
+      ],
+      "roadAddress": "대구광역시 수성구 달구벌대로 2319-8, 4~6층 (수성동4가)",
+      "shortRoadAddress": "대구광역시 수성구 달구벌대로 2319-8",
+      "jibunAddress": "대구광역시 수성구 수성동4가 1085-37"
+    },
+    "daegu-suseong::라온치과병원": {
+      "name": "라온치과병원",
+      "region": "daegu-suseong",
+      "coords": [
+        128.626925,
+        35.858205
+      ],
+      "roadAddress": "대구광역시 수성구 동대구로 312, 범어림스타워 8·9·11층 (범어동)",
+      "shortRoadAddress": "대구광역시 수성구 동대구로 312",
+      "jibunAddress": "대구광역시 수성구 범어동 190-1"
+    },
+    "daejeon::서울브라운치과의원": {
+      "name": "서울브라운치과의원",
+      "region": "daejeon",
+      "coords": [
+        127.387958,
+        36.352587
+      ],
+      "roadAddress": "대전광역시 서구 둔산로123번길 28 브라운빌딩, 브라운빌딩 4~5층 (둔산동)",
+      "shortRoadAddress": "대전광역시 서구 둔산로123번길 28 브라운빌딩",
+      "jibunAddress": "대전광역시 서구 둔산동 1474 브라운빌딩"
+    },
+    "daejeon::서울정석치과의원": {
+      "name": "서울정석치과의원",
+      "region": "daejeon",
+      "coords": [
+        127.339686,
+        36.345666
+      ],
+      "roadAddress": "대전광역시 유성구 도안대로 511-7, 4층 (상대동)",
+      "shortRoadAddress": "대전광역시 유성구 도안대로 511-7",
+      "jibunAddress": "대전광역시 유성구 상대동 474-3"
+    },
+    "daejeon::원광대학교대전치과병원": {
+      "name": "원광대학교 대전치과병원",
+      "region": "daejeon",
+      "coords": [
+        127.382414,
+        36.351592
+      ],
+      "roadAddress": "대전광역시 서구 둔산로 77, 둔산동",
+      "shortRoadAddress": "대전광역시 서구 둔산로 77",
+      "jibunAddress": "대전광역시 서구 둔산동 1268"
+    },
+    "daejeon::연세올데이치과의원": {
+      "name": "연세올데이치과의원",
+      "region": "daejeon",
+      "coords": [
+        127.341245,
+        36.345635
+      ],
+      "roadAddress": "대전광역시 유성구 도안대로 512-20, 2~4층 (봉명동)",
+      "shortRoadAddress": "대전광역시 유성구 도안대로 512-20",
+      "jibunAddress": "대전광역시 유성구 봉명동 1047-3"
+    },
+    "daejeon::의료법인영훈의료재단선치과병원": {
+      "name": "의료법인 영훈의료재단 선치과병원",
+      "region": "daejeon",
+      "coords": [
+        127.410414,
+        36.336067
+      ],
+      "roadAddress": "대전광역시 중구 목중로 29 선병원, 목동",
+      "shortRoadAddress": "대전광역시 중구 목중로 29 선병원",
+      "jibunAddress": "대전광역시 중구 목동 10-7 선병원"
+    },
+    "daejeon::선치과병원": {
+      "name": "의료법인 영훈의료재단 선치과병원",
+      "region": "daejeon",
+      "coords": [
+        127.410414,
+        36.336067
+      ],
+      "roadAddress": "대전광역시 중구 목중로 29 선병원, 목동",
+      "shortRoadAddress": "대전광역시 중구 목중로 29 선병원",
+      "jibunAddress": "대전광역시 중구 목동 10-7 선병원"
+    },
+    "jeju::제주클라인치과의원": {
+      "name": "제주클라인치과의원",
+      "region": "jeju",
+      "coords": [
+        126.545747,
+        33.475015
+      ],
+      "roadAddress": "제주특별자치도 제주시 중앙로 543, 3층 (아라일동)",
+      "shortRoadAddress": "제주특별자치도 제주시 중앙로 543",
+      "jibunAddress": "제주특별자치도 제주시 아라일동 6105-2"
+    },
+    "jeju::제주아나픈치과의원": {
+      "name": "제주아나픈치과의원",
+      "region": "jeju",
+      "coords": [
+        126.475041,
+        33.482625
+      ],
+      "roadAddress": "제주특별자치도 제주시 노형로 362, 4층 (노형동)",
+      "shortRoadAddress": "제주특별자치도 제주시 노형로 362",
+      "jibunAddress": "제주특별자치도 제주시 노형동 3794"
+    },
+    "jeju::c&k치과": {
+      "name": "C&K치과",
+      "region": "jeju",
+      "coords": [
+        126.539386,
+        33.488253
+      ],
+      "roadAddress": "제주특별자치도 제주시 중앙로 380, 3층 (이도이동)",
+      "shortRoadAddress": "제주특별자치도 제주시 중앙로 380",
+      "jibunAddress": "제주특별자치도 제주시 이도이동 2018-5"
+    },
+    "jeju::서울차앤김치과의원": {
+      "name": "C&K치과",
+      "region": "jeju",
+      "coords": [
+        126.539386,
+        33.488253
+      ],
+      "roadAddress": "제주특별자치도 제주시 중앙로 380, 3층 (이도이동)",
+      "shortRoadAddress": "제주특별자치도 제주시 중앙로 380",
+      "jibunAddress": "제주특별자치도 제주시 이도이동 2018-5"
+    },
+    "jeju::제주고운이치과의원": {
+      "name": "제주고운이치과의원",
+      "region": "jeju",
+      "coords": [
+        126.530353,
+        33.492294
+      ],
+      "roadAddress": "제주특별자치도 제주시 연삼로 354, 2~3층 (도남동)",
+      "shortRoadAddress": "제주특별자치도 제주시 연삼로 354",
+      "jibunAddress": "제주특별자치도 제주시 도남동 75-3"
+    },
+    "jeju::루아치과의원": {
+      "name": "루아치과의원",
+      "region": "jeju",
+      "coords": [
+        126.537247,
+        33.49149
+      ],
+      "roadAddress": "제주특별자치도 제주시 중앙로 337, 4층 (이도이동)",
+      "shortRoadAddress": "제주특별자치도 제주시 중앙로 337",
+      "jibunAddress": "제주특별자치도 제주시 이도이동 1995-3"
+    },
+    "jeju::nyu정치과": {
+      "name": "NYU정치과",
+      "region": "jeju",
+      "coords": [
+        126.563873,
+        33.250881
+      ],
+      "roadAddress": "제주특별자치도 서귀포시 동문로 30-2, 2층 (동홍동)",
+      "shortRoadAddress": "제주특별자치도 서귀포시 동문로 30-2",
+      "jibunAddress": "제주특별자치도 서귀포시 서귀동 279-12"
+    },
+    "jeju::nyu정치과의원": {
+      "name": "NYU정치과",
+      "region": "jeju",
+      "coords": [
+        126.563873,
+        33.250881
+      ],
+      "roadAddress": "제주특별자치도 서귀포시 동문로 30-2, 2층 (동홍동)",
+      "shortRoadAddress": "제주특별자치도 서귀포시 동문로 30-2",
+      "jibunAddress": "제주특별자치도 서귀포시 서귀동 279-12"
+    },
+    "jeju::지예치과의원": {
+      "name": "지예치과의원",
+      "region": "jeju",
+      "coords": [
+        126.541256,
+        33.504742
+      ],
+      "roadAddress": "제주특별자치도 제주시 고마로 108 진상빌딩, 2층 (일도이동)",
+      "shortRoadAddress": "제주특별자치도 제주시 고마로 108 진상빌딩",
+      "jibunAddress": "제주특별자치도 제주시 일도이동 392-16 진상빌딩"
+    }
+  }
+}
