@@ -1,6 +1,7 @@
 import { ImageResponse } from "next/og";
 import { NextRequest } from "next/server";
-import fs from "node:fs";
+import { readFile } from "node:fs/promises";
+import { join } from "node:path";
 import {
   getBrandXRay,
   getLocalRegionsMap,
@@ -28,53 +29,19 @@ const OG_ENGINE_COLOR: Record<AiEngineId, string> = {
   naver_tab: "#15803D",
 };
 
-let cachedKoreanFont: ArrayBuffer | null = null;
-
-async function loadKoreanFont(): Promise<ArrayBuffer | null> {
-  if (cachedKoreanFont) return cachedKoreanFont;
-
-  const localCandidates = [
-    "C:\\Windows\\Fonts\\malgunbd.ttf",
-    "C:\\Windows\\Fonts\\malgun.ttf",
-    "/usr/share/fonts/truetype/noto/NotoSansCJK-Bold.ttc",
-  ];
-  for (const fp of localCandidates) {
-    try {
-      if (fs.existsSync(fp)) {
-        const buf = fs.readFileSync(fp);
-        cachedKoreanFont = buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.byteLength);
-        return cachedKoreanFont;
-      }
-    } catch {
-      // try next candidate
-    }
-  }
-
-  try {
-    const res = await fetch(
-      "https://raw.githubusercontent.com/google/fonts/main/ofl/notosanskr/NotoSansKR%5Bwght%5D.ttf",
-      { signal: AbortSignal.timeout(4500) }
-    );
-    if (res.ok) {
-      cachedKoreanFont = await res.arrayBuffer();
-      return cachedKoreanFont;
-    }
-  } catch {
-    // fallback sans
-  }
-  return null;
-}
+// A static TTF keeps next/og independent of system fonts and variable font support.
+let cachedKoreanFont: Buffer | undefined;
 
 export async function GET(
   request: NextRequest,
   context: { params: Promise<{ type: string }> }
 ) {
   const { type } = await context.params;
-  const fontData = await loadKoreanFont();
-  const fontFamily = fontData ? "CiteRayKR" : "sans-serif";
-  const fontOptions = fontData
-    ? [{ name: "CiteRayKR", data: fontData, style: "normal" as const, weight: 700 as const }]
-    : undefined;
+  cachedKoreanFont ??= await readFile(join(process.cwd(), "src/app/api/og/fonts/NanumGothic-Bold.ttf"));
+  const fontFamily = "CiteRayKR";
+  const fontOptions = [
+    { name: fontFamily, data: cachedKoreanFont, style: "normal" as const, weight: 700 as const },
+  ];
 
   if (type === "region") {
     const region = request.nextUrl.searchParams.get("region") || "seoul-gangnam";

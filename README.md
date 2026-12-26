@@ -75,6 +75,7 @@ Node.js 서버에서 실행합니다. 배포 후 `/api/health`에서 데이터 �
 - [GenRank.com](https://www.genrank.com/ko-kr) API v2 및 [데이터 이용 조건](https://www.genrank.com/terms?hl=ko). 인용된 답변은 각 AI 서비스가 작성했습니다.
 - [대한민국 행정구역 지도](https://github.com/southkorea/southkorea-maps), [NAVER Cloud Maps](https://www.ncloud.com/product/applicationService/maps), [OpenStreetMap 기여자](https://www.openstreetmap.org/copyright), Leaflet, D3 Geo, TopoJSON
 - React Flow, Apache ECharts, Lucide React, Tailwind CSS, Pretendard, JetBrains Mono, Plus Jakarta Sans
+- 공유 카드의 한글 글꼴은 [나눔고딕 Bold](https://github.com/google/fonts/tree/main/ofl/nanumgothic)입니다. 서버에서 [글꼴과 이용 조건](src/app/api/og/fonts/OFL.txt)을 함께 배포하며, 카드를 만들 때 외부 글꼴 서버에 접속하지 않습니다.
 - 로고와 기능 아이콘의 Blender 제작 스크립트는 [blender](blender)에 있습니다. OpenAI Codex를 코드 수정, 문서 작성, 검증에 사용했습니다.
 
 프로젝트 코드의 기존 라이선스 표기는 MIT입니다. 데이터와 외부 자료에는 각 제공자의 조건이 적용됩니다.
