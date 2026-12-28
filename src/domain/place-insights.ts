@@ -1305,14 +1305,14 @@ export function buildBrandDecisionInsights(params: {
       )
       .join(", ");
     whyRecommended.push(
-      `강한 추천 질문 영역: 실제 이용자들이 ${qList} 같은 질문을 할 때 반복적으로 상위 추천되는 실전 강점이 뚜렷합니다.`
+      `관련 질문에는 ${qList} 등이 있습니다.`
     );
   }
 
   // Reason 2/3: Trusted evidence sources that drive AI confidence
   if (readableSources.length > 0) {
     whyRecommended.push(
-      `신뢰 기반 출처: AI들이 ${readableSources.join(" · ")} 등 총 ${topSources.length}개 출처의 실사용자 후기와 전문 정보를 근거로 추천을 결정했습니다.`
+      `관련 답변의 출처 목록에는 ${readableSources.join(" · ")} 등 ${topSources.length}개 사이트가 있습니다. 링크만으로 추천 원인을 확정할 수는 없습니다.`
     );
   }
 
@@ -1322,9 +1322,9 @@ export function buildBrandDecisionInsights(params: {
     const engHighlight =
       secondEng && secondEng.mentionRate >= 25
         ? `특히 ${VERDICT_ENGINE_NAME[bestEng.engine]}(${bestEng.mentionRate}%)와 ${VERDICT_ENGINE_NAME[secondEng.engine]}(${secondEng.mentionRate}%)에서 높은 추천 빈도를 보였습니다.`
-        : `특히 ${VERDICT_ENGINE_NAME[bestEng.engine]}(${bestEng.mentionRate}%)에서 가장 높은 신뢰도를 얻었습니다.`;
+        : `특히 ${VERDICT_ENGINE_NAME[bestEng.engine]}(${bestEng.mentionRate}%)에서 언급 빈도가 가장 높았습니다.`;
     whyRecommended.push(
-      `멀티 AI 검증 결과: ${activeEngines.length}개 AI 평균 추천률 ${avgMentionRate}%로 ${rankPhrase}이며, ${engHighlight}`
+      `${activeEngines.length}개 AI 평균 추천률 ${avgMentionRate}%로 ${rankPhrase}이며, ${engHighlight}`
     );
   }
 
@@ -1334,14 +1334,14 @@ export function buildBrandDecisionInsights(params: {
     engineReasons[0]?.summary && engineReasons[0].summary.length >= 24
       ? `${withJosa(brand, "은/는")} ${rankWithAvgPhrase}로, ${cleanStrengthPhrase} 측면에서 높은 평가를 받습니다. ${trimToCompleteSentence(engineReasons[0].summary, 130)}`
       : bestQuestions.length > 0
-        ? `${withJosa(brand, "은/는")} ${rankWithAvgPhrase}로, ‘${bestQuestions[0].text}’ 등 핵심 탐색 질문에서 ${cleanStrengthPhrase} 강점을 인정받아 6개 AI가 꾸준히 추천하는 대표 선택지입니다.`
-        : `${withJosa(brand, "은/는")} ${rankWithAvgPhrase}로, ${cleanStrengthPhrase} 강점을 바탕으로 6개 AI가 공통 추천하는 브랜드입니다.`;
+        ? `${withJosa(brand, "은/는")} ${rankWithAvgPhrase}로, ‘${bestQuestions[0].text}’ 등 핵심 탐색 질문에서 ${cleanStrengthPhrase} 관련 언급을 확인할 수 있습니다.`
+        : `${withJosa(brand, "은/는")} ${rankWithAvgPhrase}로, ${cleanStrengthPhrase} 관련 언급을 확인할 수 있습니다.`;
 
   // Practical "Recommended For" guidance tailored to the brand's actual questions & strengths
   const recommendedFor =
     bestQuestions.length >= 2
-      ? `‘${bestQuestions[0].text.replace(/\?$/, "")}’ 또는 ‘${bestQuestions[1].text.replace(/\?$/, "")}’ 기준으로 실패 없는 대표 선택지를 찾고, ${cleanStrengthPhrase} 요소를 중시하는 분께 가장 잘 맞습니다.`
-      : `${categoryName} 분야에서 ${cleanStrengthPhrase} 강점과 검증된 실사용자 후기를 우선으로 고려하는 분께 추천합니다.`;
+      ? `‘${bestQuestions[0].text.replace(/\?$/, "")}’ 또는 ‘${bestQuestions[1].text.replace(/\?$/, "")}’ 질문에 대한 답변에서 ${cleanStrengthPhrase} 관련 표현을 비교해 보세요.`
+      : `${categoryName} 분야에서 ${cleanStrengthPhrase} 관련 답변과 인용된 출처를 함께 확인하세요.`;
 
   // Balanced, objective "Watch Out / Consider" guidance
   const rivalNames = coMentions

@@ -310,7 +310,7 @@ export function generateGeoPrescriptions(params: {
       channel: topGap.channel,
       targetEngine: topGap.engines[0] || "all",
       title: `경쟁사 대비 '${chLabel}' 핵심 출처 갭 해소`,
-      actionDetail: `${competitorBrand} 관련 답변에서 ${formatDomainDisplay(topGap.domain)} 인용은 ${topGap.competitorCount}회입니다. ${brand} 관련 답변에서는 ${topGap.myCount ? `${topGap.myCount}회입니다` : "수집된 출처 목록에 없습니다"}. 해당 사이트에서 브랜드 정보가 어떻게 소개되는지 확인하세요.`,
+      actionDetail: `${competitorBrand} 관련 답변에서 ${formatDomainDisplay(topGap.domain)} 인용은 ${topGap.competitorCount}회입니다. ${brand} 관련 답변에서는 ${topGap.myCount ? `${topGap.myCount}회입니다` : "수집된 출처 목록에 없습니다"}. 두 답변의 표현과 자사 공식 페이지의 최신 정보가 일치하는지 확인하세요.`,
       metricBasis: `Gap Impact ${topGap.gapImpactScore}/100 (${formatDomainDisplay(topGap.domain)})`,
     });
   }
@@ -329,7 +329,7 @@ export function generateGeoPrescriptions(params: {
         channel: "official",
         targetEngine: "all",
         title: `공식 사이트(${siteAudit.host}) AI 크롤러 차단 해제 검토`,
-        actionDetail: `robots.txt 분석 결과 ${closedCrawlers.slice(0, 3).join(", ")} 봇 접근이 차단(closed)되어 있습니다. 제품·가격·FAQ 경로에 대한 AI 검색 봇 허용 시 공식 출처 인용률이 개선됩니다.`,
+        actionDetail: `robots.txt 분석 결과 ${closedCrawlers.slice(0, 3).join(", ")} 봇 접근이 차단(closed)되어 있습니다. 공개할 제품·가격·FAQ 경로와 현재 수집 정책을 확인하세요.`,
         metricBasis: `차단 크롤러 ${closedCrawlers.length}종 감지`,
       });
     } else if (siteAudit.llmsTxt === false) {

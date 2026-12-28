@@ -2,7 +2,7 @@
   "name": "citeray",
   "version": "1.0.0",
   "private": true,
-  "description": "CiteRay — GenRank.com API v2로 AI별 브랜드 추천 근거와 지역별 추천 업소를 비교하는 웹 서비스",
+  "description": "CiteRay — 뉴스레터 발행 전 GenRank 응답과 대조해 AI 인용 문장을 고치는 교정실",
   "scripts": {
     "dev": "next dev",
     "build": "next build",
@@ -11,6 +11,7 @@
     "typecheck": "next typegen && tsc --noEmit",
     "test": "vitest run",
     "test:watch": "vitest",
+    "sync:reviews": "node scripts/collect-seed-snapshot.mjs --reviews",
     "sync:snapshot": "node scripts/collect-seed-snapshot.mjs"
   },
   "dependencies": {

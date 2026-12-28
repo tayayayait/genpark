@@ -7,6 +7,8 @@ import {
   getLocalRegionsMap,
 } from "@/infrastructure/genrank/repository";
 import { CHANNEL_META, type AiEngineId } from "@/domain/types";
+import { readReview } from "@/infrastructure/genrank/reviews";
+import { claims, reviewSentence } from "@/domain/review";
 import { sanitizeSearchQuery } from "@/lib/utils";
 
 export const runtime = "nodejs";
@@ -42,6 +44,34 @@ export async function GET(
   const fontOptions = [
     { name: fontFamily, data: cachedKoreanFont, style: "normal" as const, weight: 700 as const },
   ];
+
+  if (type === "review") {
+    const { slug, week, brand: target, claim } = Object.fromEntries(request.nextUrl.searchParams);
+    const selected = readReview(slug, { week, brand: target, claim });
+    if (!selected) return new Response("Review not found", { status: 404 });
+    const { edition, brand } = selected;
+    const r = reviewSentence(edition, brand, selected.claim);
+    return new ImageResponse(
+      <div style={{ width: 1200, height: 630, display: "flex", flexDirection: "column",
+        backgroundColor: "#f7f6f1", color: "#202521", fontFamily, padding: 65, justifyContent: "space-between" }}>
+        <div style={{ display: "flex", fontSize: 30, justifyContent: "space-between", color: "#165c4b" }}>
+          <span>CiteRay  /  AI 인용 문장 교정실</span>
+          <span>{edition.week} 측정 주</span>
+        </div>
+        <div style={{ display: "flex", flexDirection: "column", gap: 28 }}>
+          <span style={{ fontSize: 42 }}>{edition.text}</span>
+          <span style={{ fontSize: brand.name.length > 15 ? 44 : 62 }}>{brand.name} · {claims[selected.claim]}</span>
+          <span style={{ fontSize: 44, color: r.verdict === "표현 유지" ? "#165c4b" : "#be422c" }}>
+            {r.verdict}   /   언급 {r.mentions} / {r.n}건   ·   첫 등장 {r.firsts} / {r.n}건
+          </span>
+        </div>
+        <div style={{ display: "flex", fontSize: 27, paddingTop: 26, borderTop: "2px solid #969c93" }}>
+          출처 GenRank.com   ·   응답 {r.total}건 중 {r.n}건 확인
+        </div>
+      </div>,
+      { width: 1200, height: 630, fonts: fontOptions }
+    );
+  }
 
   if (type === "region") {
     const region = request.nextUrl.searchParams.get("region") || "seoul-gangnam";

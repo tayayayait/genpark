@@ -122,9 +122,9 @@ export function HomeClient({ data }: HomeDashboardProps) {
 
           {/* Bold Two-Tone Display Headline */}
           <h1 className="font-display font-black text-[34px] sm:text-[50px] xl:text-[56px] leading-[1.12] tracking-[-0.04em] text-[#111111]">
-            AI는 왜 그 브랜드를
+            브랜드와 지역을
             <br />
-            <span className="text-[#0038FF]">1위로 추천할까?</span>
+            <span className="text-[#0038FF]">AI 답변에서 찾아보세요</span>
           </h1>
 
           <p className="text-[15px] sm:text-[17px] text-[#3F4450] max-w-[600px] leading-[1.65] font-medium">
@@ -245,14 +245,14 @@ export function HomeClient({ data }: HomeDashboardProps) {
           {
             step: "STEP 02",
             sphere: "orange" as const,
-            title: "6개 AI가 왜 추천했는지 확인하세요",
+            title: "6개 AI의 답변과 출처를 확인하세요",
             desc: "ChatGPT와 네이버 AI가 실제로 참고한 블로그·언론·공식 사이트를 그림으로 보여드려요.",
           },
           {
             step: "STEP 03",
             sphere: "yellow" as const,
             title: "핵심 추천 이유를 비교하고 카드로 공유하세요",
-            desc: "브랜드와 우리 동네 업소의 실질 추천 이유를 한눈에 파악하고, 깔끔한 결과 카드를 팀·지인과 바로 공유해요.",
+            desc: "브랜드와 우리 동네 업소가 어떤 질문에 등장했는지 확인하고 결과를 공유해요.",
           },
         ].map((item) => (
           <Card key={item.step} className="p-5 flex items-start gap-3.5">
@@ -289,7 +289,7 @@ export function HomeClient({ data }: HomeDashboardProps) {
               <div className="flex items-start justify-between gap-4">
                 <div className="space-y-1.5">
                   <span className="inline-flex px-2.5 py-1 rounded-full bg-[#EDF1FF] text-[#0038FF] text-[11px] font-extrabold">
-                    기능 01 · AI 추천 원인 분석
+                    기능 01 · AI 답변과 출처
                   </span>
                   <h3 className="text-xl font-black font-display text-[#111111]">
                     AI가 참고한 출처와 답변 근거 추적
@@ -300,7 +300,7 @@ export function HomeClient({ data }: HomeDashboardProps) {
 
               <p className="text-sm text-[#3F4450] leading-relaxed">
                 <strong className="text-[#111111]">AI 서비스 → 실제 답변 문장 → 참고한 사이트</strong>로
-                이어지는 흐름을 한눈에 보여줍니다. 경쟁사는 추천받는데 우리 브랜드가 빠진 출처와 개선
+                이어지는 흐름을 보여줍니다. 경쟁사는 추천받는데 우리 브랜드가 빠진 출처와 개선
                 체크리스트까지 자동으로 정리해 드려요.
               </p>
 

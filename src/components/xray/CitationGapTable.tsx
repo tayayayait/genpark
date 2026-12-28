@@ -197,10 +197,10 @@ export function CitationGapTable({
 
       {/* Table */}
       <div className="overflow-x-auto rounded-[14px] border border-[#E2E5EE] bg-white">
-        <table className="w-full min-w-[620px] border-collapse text-sm">
-          <thead className="bg-[#FAF9F6] sticky top-0 z-10">
+        <table className="w-full border-collapse text-sm max-md:block">
+          <thead className="bg-[#FAF9F6] md:sticky top-0 z-10 max-md:block">
             {table.getHeaderGroups().map((hg) => (
-              <tr key={hg.id} className="border-b border-[#E2E5EE]">
+              <tr key={hg.id} className="border-b border-[#E2E5EE] max-md:flex max-md:flex-wrap max-md:items-center">
                 {hg.headers.map((header) => {
                   const isNumeric = ["competitorCount", "myCount", "gapImpactScore"].includes(
                     header.column.id
@@ -216,7 +216,7 @@ export function CitationGapTable({
                             : "none"
                       }
                       className={cn(
-                        "h-10 px-3.5 text-xs font-extrabold text-[#52525B]",
+                        "h-10 px-3.5 text-xs font-extrabold text-[#52525B] max-md:px-2 max-md:flex max-md:items-center",
                         isNumeric ? "text-right" : "text-left"
                       )}
                     >
@@ -241,7 +241,7 @@ export function CitationGapTable({
               </tr>
             ))}
           </thead>
-          <tbody>
+          <tbody className="max-md:block">
             {table.getRowModel().rows.length === 0 ? (
               <tr>
                 <td colSpan={6} className="py-8 text-center text-xs font-medium text-[#5C6370]">
@@ -262,7 +262,7 @@ export function CitationGapTable({
               table.getRowModel().rows.map((row) => (
                 <tr
                   key={row.id}
-                  className="h-11 border-b border-[#F1F2F6] hover:bg-[#F5F8FF] transition-colors"
+                  className="md:h-11 max-md:grid max-md:py-2 border-b border-[#E2E5EE] hover:bg-[#F5F8FF] transition-colors"
                 >
                   {row.getVisibleCells().map((cell) => {
                     const isNumeric = ["competitorCount", "myCount", "gapImpactScore"].includes(
@@ -271,8 +271,11 @@ export function CitationGapTable({
                     return (
                       <td
                         key={cell.id}
-                        className={cn("px-3.5 py-2", isNumeric ? "text-right" : "text-left")}
+                        className={cn("px-3.5 py-2 max-md:flex max-md:items-center max-md:justify-between max-md:gap-2 max-md:py-1.5", isNumeric ? "text-right" : "text-left")}
                       >
+                        <span className="md:hidden text-xs font-semibold text-[#5C6370] text-left">
+                          {String(cell.column.columnDef.header)}
+                        </span>
                         {flexRender(cell.column.columnDef.cell, cell.getContext())}
                       </td>
                     );

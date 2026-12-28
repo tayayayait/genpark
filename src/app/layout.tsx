@@ -13,19 +13,10 @@ const siteUrl = process.env.NEXT_PUBLIC_SITE_URL?.trim() ||
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: {
-    default: "CiteRay — AI는 왜 그 브랜드를 1위로 추천할까?",
+    default: "CiteRay — AI 인용 문장 교정실",
     template: "%s | CiteRay",
   },
-  description:
-    "ChatGPT, 네이버 AI, Claude, Gemini가 어떤 브랜드를 왜 추천하는지 실제 답변 근거와 참고 출처, 전국 75개 지역 추천 순위까지 한눈에 확인하는 AI 추천 분석 서비스 (Powered by GenRank.com API v2)",
-  openGraph: {
-    title: "CiteRay — AI 추천 분석 & 출처 추적",
-    description:
-      "ChatGPT와 네이버 AI는 왜 다른 브랜드를 추천할까? AI가 인용한 사이트를 확인하고 우리 동네 추천 결과를 비교하세요.",
-    type: "website",
-    locale: "ko_KR",
-    images: [{ url: "/api/og/brand?brand=%ED%86%A0%EC%8A%A4&v=2", width: 1200, height: 630 }],
-  },
+  description: "뉴스레터 발행 전, AI가 브랜드를 언급한 순서를 실제 응답과 대조해 원고를 고치고 출처와 함께 복사하세요.",
 };
 
 export default function RootLayout({

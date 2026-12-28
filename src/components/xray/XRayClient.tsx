@@ -3,6 +3,7 @@
 import React, { useEffect, useRef, useState, useTransition } from "react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
+import reviewTopics from "@/domain/review-topics.json";
 import { useRouter } from "next/navigation";
 import {
   ArrowLeft,
@@ -379,7 +380,6 @@ export function XRayClient({
           />
         ) : (
           <>
-            {/* Section 0: Integrated Brand Header + Single-Row Metric Strip (Replaces 4 giant KPI cards + tech box) */}
             <header className="relative overflow-hidden flex flex-col xl:flex-row xl:items-center justify-between gap-4 pb-1">
               <div
                 aria-hidden="true"
@@ -392,6 +392,11 @@ export function XRayClient({
                     <GenRankSource page="c" slug={data.categoryKey} label={data.categoryName} />
                     <span>{data.edition} 주간 집계</span>
                     <GenRankSource page="e" slug={data.slug} />
+                    {reviewTopics.filter(q => q.brand === data.brand).map(q =>
+                      <Link key={q.slug} className="text-[#165c4b] hover:underline" href={`/review/${q.slug}`}>
+                        {q.topic} 인용 문장 교정 →
+                      </Link>
+                    )}
                     {data.summary.overallSignificance !== "unranked" && (
                       <SignificanceBadge significance={data.summary.overallSignificance} />
                     )}
@@ -399,7 +404,7 @@ export function XRayClient({
                   <h1 className="text-2xl sm:text-[32px] font-black font-display text-[#111111] tracking-[-0.035em] flex flex-wrap items-baseline gap-2">
                     <span>{data.brand}</span>
                     <span className="text-sm sm:text-base font-bold text-[#0038FF]">
-                      AI 추천 원인 분석
+                      AI 답변과 출처
                     </span>
                   </h1>
                 </div>
@@ -462,192 +467,6 @@ export function XRayClient({
               </div>
             </header>
 
-            {/* Section 1: Slim Executive AI Final Verdict Card (Above-the-Fold Focus) */}
-            {data.decisionInsights && (
-              <section aria-label="6개 AI 최종 종합 판단 리포트">
-                <Card className="p-5 sm:p-6 space-y-4 bg-gradient-to-br from-white via-[#FAF9F6] to-[#F1F5FF] border-[1.5px] border-[#C4D2FF]">
-                  {/* Header + One-Line Verdict */}
-                  <div className="space-y-2.5">
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#0038FF] text-white text-xs font-black shadow-xs">
-                        <Chrome3DSphere variant="yellow" size={14} />
-                        <span>AI 답변 요약 · {withJosa(data.brand, "을/를")} 추천한 이유</span>
-                      </div>
-                      <span className="px-2.5 py-1 rounded-full bg-white border border-[#D4D8E2] text-[11px] font-extrabold text-[#3F4450]">
-                        {data.decisionInsights.finalVerdict.confidenceLabel}
-                      </span>
-                    </div>
-
-                    <h2 className="text-[17px] sm:text-[20px] font-black font-display text-[#111111] leading-[1.45] break-keep">
-                      {data.decisionInsights.finalVerdict.oneLineVerdict}
-                    </h2>
-
-                    <div className="flex flex-wrap gap-1.5">
-                      {data.decisionInsights.strengthTags.map((tag) => (
-                        <span
-                          key={tag}
-                          className="px-2.5 py-0.5 rounded-full bg-[#EDF1FF] border border-[#C4D2FF] text-xs font-extrabold text-[#0038FF]"
-                        >
-                          {tag}
-                        </span>
-                      ))}
-                    </div>
-                  </div>
-
-                  {/* 3 Concrete Synthesized Reasons */}
-                  {data.decisionInsights.finalVerdict.whyRecommended.length > 0 && (
-                    <div className="p-4 rounded-[14px] bg-white border border-[#E2E5EE] space-y-2">
-                      <div className="text-xs font-black text-[#111111] flex items-center gap-1.5">
-                        <CheckCircle2 className="w-4 h-4 text-[#0038FF]" aria-hidden="true" />
-                        <span>AI가 추천하는 핵심 이유 정리</span>
-                      </div>
-                      <ol className="space-y-1.5">
-                        {data.decisionInsights.finalVerdict.whyRecommended.map((reason, idx) => (
-                          <li
-                            key={idx}
-                            className="flex items-start gap-2.5 text-[13px] text-[#262626] leading-[1.58] font-medium break-keep"
-                          >
-                            <span className="inline-flex items-center justify-center w-5 h-5 rounded-full bg-[#EDF1FF] text-[#0038FF] text-[11px] font-black shrink-0 mt-0.5 tabular-nums">
-                              {idx + 1}
-                            </span>
-                            <span>{reason}</span>
-                          </li>
-                        ))}
-                      </ol>
-                    </div>
-                  )}
-
-                  {/* Balanced Two-Column Guidance: Recommended For vs Watch Out */}
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                    <div className="p-3.5 rounded-[14px] bg-[#ECFDF5]/75 border border-[#A7F3D0] space-y-1">
-                      <div className="text-xs font-black text-[#059669]">
-                        이런 분께 특히 잘 맞아요
-                      </div>
-                      <p className="text-xs sm:text-[13px] text-[#14532D] leading-[1.55] font-medium break-keep">
-                        {data.decisionInsights.finalVerdict.recommendedFor}
-                      </p>
-                    </div>
-
-                    <div className="p-3.5 rounded-[14px] bg-[#FFFBEB]/85 border border-[#FDE68A] space-y-1">
-                      <div className="text-xs font-black text-[#B45309]">
-                        선택 전 함께 고려할 점
-                      </div>
-                      <p className="text-xs sm:text-[13px] text-[#78350F] leading-[1.55] font-medium break-keep">
-                        {data.decisionInsights.finalVerdict.watchOut}
-                      </p>
-                    </div>
-                  </div>
-
-                  {/* Single Consolidated Peer Comparison Chip Strip (Replaces 3 duplicate competitor blocks) */}
-                  {peerBrands.length > 0 && (
-                    <div className="pt-2.5 border-t border-[#E6E8EF] flex flex-wrap items-center gap-2">
-                      <span className="text-xs font-extrabold text-[#52525B] mr-1">
-                        함께 비교해 볼 경쟁 브랜드:
-                      </span>
-                      {peerBrands.map((peer) => (
-                        <Link
-                          key={peer.slug}
-                          prefetch={false}
-                          href={`/xray?brand=${encodeURIComponent(peer.slug)}`}
-                          className="inline-flex items-center gap-1.5 h-8 px-3 rounded-full bg-white border border-[#D4D8E2] hover:border-[#0038FF] hover:text-[#0038FF] text-xs font-bold text-[#111111] transition-colors"
-                        >
-                          <span>{peer.name}</span>
-                          {peer.count ? (
-                            <span className="font-mono-code text-[10px] font-semibold text-[#5C6370]">
-                              {peer.count}회
-                            </span>
-                          ) : null}
-                          <span className="text-[11px] font-extrabold text-[#0038FF]">분석 →</span>
-                        </Link>
-                      ))}
-                    </div>
-                  )}
-                </Card>
-              </section>
-            )}
-
-            {/* Section 1.5: Full GenRank Coverage Hub (ALL Platforms, Data Sources, Brand Categories & Directory) */}
-            <PlatformCoverageHub
-              key={data.slug}
-              data={data}
-              supportCatalog={supportCatalog}
-              onInspectEngine={handleInspectEngine}
-              onSelectBrand={(brandSlug, categoryKey) => loadBrand(brandSlug, categoryKey)}
-              onSelectBrandCategory={(categoryKey) => loadBrand(data.slug, categoryKey)}
-            />
-
-            {/* Section 2: Clean 2-Column Visual Summary (AI Mention Rates + 4-Week Rank Trend) */}
-            <section
-              aria-label="AI별 추천률 비교 및 주간 순위 변화"
-              className="grid grid-cols-1 lg:grid-cols-12 gap-5"
-            >
-              <Card className="lg:col-span-6 p-5 space-y-2">
-                <div className="flex flex-wrap items-start justify-between gap-2">
-                  <div>
-                    <h2 className="text-base font-extrabold text-[#111111]">
-                      6개 AI 서비스별 추천률 비교
-                    </h2>
-                    <p className="text-xs text-[#5C6370] mt-0.5">
-                      {data.summary.favoringEngine && (
-                        <>
-                          가장 호의적{" "}
-                          <strong className="text-[#0038FF]">
-                            {ENGINE_FRIENDLY_NAME[data.summary.favoringEngine]}
-                          </strong>
-                        </>
-                      )}
-                      {data.summary.weakestEngine &&
-                        data.summary.weakestEngine !== data.summary.favoringEngine && (
-                          <>
-                            {" "}
-                            · 보강 필요{" "}
-                            <strong className="text-[#FF4D00]">
-                              {ENGINE_FRIENDLY_NAME[data.summary.weakestEngine]}
-                            </strong>
-                          </>
-                        )}
-                    </p>
-                  </div>
-                  <span
-                    className="px-2.5 py-1 rounded-full bg-[#FAF9F6] border border-[#E2E5EE] text-[11px] font-bold text-[#52525B] tabular-nums"
-                    title="각 AI의 4주 언급률에 대한 Wilson 95% 신뢰구간 폭을 절반으로 나눠 평균한 값입니다."
-                  >
-                    95% 구간 평균 반폭 {data.summary.ciBandWidth}%p
-                  </span>
-                </div>
-                <ChartSlot height="h-[265px]">
-                  <ConfidenceIntervalChart engines={data.engines} brand={data.brand} />
-                </ChartSlot>
-              </Card>
-
-              <Card className="lg:col-span-6 p-5 flex flex-col justify-between gap-3">
-                <div>
-                  <h2 className="text-base font-extrabold text-[#111111]">
-                    최근 4주 순위 흐름
-                  </h2>
-                  <p className="text-xs text-[#5C6370] mt-0.5">
-                    &lsquo;{data.weeklyAttribution.trendCategoryName || data.categoryName}&rsquo; 분야 주간 AI 추천 순위 추이
-                  </p>
-                </div>
-
-                {data.weeklyHistory.length > 0 ? (
-                  <ChartSlot height="h-[210px]">
-                    <WeeklyRankChart history={data.weeklyHistory} brand={data.brand} />
-                  </ChartSlot>
-                ) : (
-                  <div className="h-[210px] flex items-center justify-center text-xs font-semibold text-[#5C6370] bg-[#FAF9F6] rounded-[12px]">
-                    주간 변화 기록이 쌓이고 있습니다.
-                  </div>
-                )}
-
-                <div className="p-3 rounded-[12px] bg-[#EDF1FF] border border-[#C4D2FF] text-xs font-semibold text-[#111111] flex items-start gap-2">
-                  <CheckCircle2 className="w-4 h-4 text-[#0038FF] shrink-0 mt-0.5" aria-hidden="true" />
-                  <span className="break-keep">{data.weeklyAttribution.summaryText}</span>
-                </div>
-              </Card>
-            </section>
-
-            {/* Section 3: Tabbed Deep-Dive Workspace (1 Detailed View at a Time -> Zero Scroll Fatigue) */}
             <section
               id="xray-deep-dive"
               aria-label="상세 근거, 출처 및 순위 개선 분석"
@@ -685,7 +504,7 @@ export function XRayClient({
                       },
                       {
                         id: "gaps",
-                        label: "부족한 출처",
+                        label: "출처 비교",
                         icon: GitCompareArrows,
                         count: data.citationGaps.length,
                       },
@@ -1114,6 +933,188 @@ export function XRayClient({
                 </Card>
               )}
             </section>
+
+            {data.decisionInsights && (
+              <section aria-label="6개 AI 최종 종합 판단 리포트">
+                <Card className="p-5 sm:p-6 space-y-4 bg-gradient-to-br from-white via-[#FAF9F6] to-[#F1F5FF] border-[1.5px] border-[#C4D2FF]">
+                  {/* Header + One-Line Verdict */}
+                  <div className="space-y-2.5">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#0038FF] text-white text-xs font-black shadow-xs">
+                        <Chrome3DSphere variant="yellow" size={14} />
+                        <span>AI 답변 요약 · {withJosa(data.brand, "을/를")} 추천한 이유</span>
+                      </div>
+                      <span className="px-2.5 py-1 rounded-full bg-white border border-[#D4D8E2] text-[11px] font-extrabold text-[#3F4450]">
+                        {data.decisionInsights.finalVerdict.confidenceLabel}
+                      </span>
+                    </div>
+
+                    <h2 className="text-[17px] sm:text-[20px] font-black font-display text-[#111111] leading-[1.45] break-keep">
+                      {data.decisionInsights.finalVerdict.oneLineVerdict}
+                    </h2>
+
+                    <div className="flex flex-wrap gap-1.5">
+                      {data.decisionInsights.strengthTags.map((tag) => (
+                        <span
+                          key={tag}
+                          className="px-2.5 py-0.5 rounded-full bg-[#EDF1FF] border border-[#C4D2FF] text-xs font-extrabold text-[#0038FF]"
+                        >
+                          {tag}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+
+                  {/* 3 Concrete Synthesized Reasons */}
+                  {data.decisionInsights.finalVerdict.whyRecommended.length > 0 && (
+                    <div className="p-4 rounded-[14px] bg-white border border-[#E2E5EE] space-y-2">
+                      <div className="text-xs font-black text-[#111111] flex items-center gap-1.5">
+                        <CheckCircle2 className="w-4 h-4 text-[#0038FF]" aria-hidden="true" />
+                        <span>AI가 추천하는 핵심 이유 정리</span>
+                      </div>
+                      <ol className="space-y-1.5">
+                        {data.decisionInsights.finalVerdict.whyRecommended.map((reason, idx) => (
+                          <li
+                            key={idx}
+                            className="flex items-start gap-2.5 text-[13px] text-[#262626] leading-[1.58] font-medium break-keep"
+                          >
+                            <span className="inline-flex items-center justify-center w-5 h-5 rounded-full bg-[#EDF1FF] text-[#0038FF] text-[11px] font-black shrink-0 mt-0.5 tabular-nums">
+                              {idx + 1}
+                            </span>
+                            <span>{reason}</span>
+                          </li>
+                        ))}
+                      </ol>
+                    </div>
+                  )}
+
+                  {/* Balanced Two-Column Guidance: Recommended For vs Watch Out */}
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                    <div className="p-3.5 rounded-[14px] bg-[#ECFDF5]/75 border border-[#A7F3D0] space-y-1">
+                      <div className="text-xs font-black text-[#059669]">
+                        이런 분께 특히 잘 맞아요
+                      </div>
+                      <p className="text-xs sm:text-[13px] text-[#14532D] leading-[1.55] font-medium break-keep">
+                        {data.decisionInsights.finalVerdict.recommendedFor}
+                      </p>
+                    </div>
+
+                    <div className="p-3.5 rounded-[14px] bg-[#FFFBEB]/85 border border-[#FDE68A] space-y-1">
+                      <div className="text-xs font-black text-[#B45309]">
+                        선택 전 함께 고려할 점
+                      </div>
+                      <p className="text-xs sm:text-[13px] text-[#78350F] leading-[1.55] font-medium break-keep">
+                        {data.decisionInsights.finalVerdict.watchOut}
+                      </p>
+                    </div>
+                  </div>
+
+                  {/* Single Consolidated Peer Comparison Chip Strip (Replaces 3 duplicate competitor blocks) */}
+                  {peerBrands.length > 0 && (
+                    <div className="pt-2.5 border-t border-[#E6E8EF] flex flex-wrap items-center gap-2">
+                      <span className="text-xs font-extrabold text-[#52525B] mr-1">
+                        함께 비교해 볼 경쟁 브랜드:
+                      </span>
+                      {peerBrands.map((peer) => (
+                        <Link
+                          key={peer.slug}
+                          prefetch={false}
+                          href={`/xray?brand=${encodeURIComponent(peer.slug)}`}
+                          className="inline-flex items-center gap-1.5 h-8 px-3 rounded-full bg-white border border-[#D4D8E2] hover:border-[#0038FF] hover:text-[#0038FF] text-xs font-bold text-[#111111] transition-colors"
+                        >
+                          <span>{peer.name}</span>
+                          {peer.count ? (
+                            <span className="font-mono-code text-[10px] font-semibold text-[#5C6370]">
+                              {peer.count}회
+                            </span>
+                          ) : null}
+                          <span className="text-[11px] font-extrabold text-[#0038FF]">분석 →</span>
+                        </Link>
+                      ))}
+                    </div>
+                  )}
+                </Card>
+              </section>
+            )}
+
+            <section
+              aria-label="AI별 추천률 비교 및 주간 순위 변화"
+              className="grid grid-cols-1 lg:grid-cols-12 gap-5"
+            >
+              <Card className="lg:col-span-6 p-5 space-y-2">
+                <div className="flex flex-wrap items-start justify-between gap-2">
+                  <div>
+                    <h2 className="text-base font-extrabold text-[#111111]">
+                      6개 AI 서비스별 추천률 비교
+                    </h2>
+                    <p className="text-xs text-[#5C6370] mt-0.5">
+                      {data.summary.favoringEngine && (
+                        <>
+                          가장 호의적{" "}
+                          <strong className="text-[#0038FF]">
+                            {ENGINE_FRIENDLY_NAME[data.summary.favoringEngine]}
+                          </strong>
+                        </>
+                      )}
+                      {data.summary.weakestEngine &&
+                        data.summary.weakestEngine !== data.summary.favoringEngine && (
+                          <>
+                            {" "}
+                            · 보강 필요{" "}
+                            <strong className="text-[#FF4D00]">
+                              {ENGINE_FRIENDLY_NAME[data.summary.weakestEngine]}
+                            </strong>
+                          </>
+                        )}
+                    </p>
+                  </div>
+                  <span
+                    className="px-2.5 py-1 rounded-full bg-[#FAF9F6] border border-[#E2E5EE] text-[11px] font-bold text-[#52525B] tabular-nums"
+                    title="각 AI의 4주 언급률에 대한 Wilson 95% 신뢰구간 폭을 절반으로 나눠 평균한 값입니다."
+                  >
+                    95% 구간 평균 반폭 {data.summary.ciBandWidth}%p
+                  </span>
+                </div>
+                <ChartSlot height="h-[265px]">
+                  <ConfidenceIntervalChart engines={data.engines} brand={data.brand} />
+                </ChartSlot>
+              </Card>
+
+              <Card className="lg:col-span-6 p-5 flex flex-col justify-between gap-3">
+                <div>
+                  <h2 className="text-base font-extrabold text-[#111111]">
+                    최근 4주 순위 흐름
+                  </h2>
+                  <p className="text-xs text-[#5C6370] mt-0.5">
+                    &lsquo;{data.weeklyAttribution.trendCategoryName || data.categoryName}&rsquo; 분야 주간 AI 추천 순위 추이
+                  </p>
+                </div>
+
+                {data.weeklyHistory.length > 0 ? (
+                  <ChartSlot height="h-[210px]">
+                    <WeeklyRankChart history={data.weeklyHistory} brand={data.brand} />
+                  </ChartSlot>
+                ) : (
+                  <div className="h-[210px] flex items-center justify-center text-xs font-semibold text-[#5C6370] bg-[#FAF9F6] rounded-[12px]">
+                    주간 변화 기록이 쌓이고 있습니다.
+                  </div>
+                )}
+
+                <div className="p-3 rounded-[12px] bg-[#EDF1FF] border border-[#C4D2FF] text-xs font-semibold text-[#111111] flex items-start gap-2">
+                  <CheckCircle2 className="w-4 h-4 text-[#0038FF] shrink-0 mt-0.5" aria-hidden="true" />
+                  <span className="break-keep">{data.weeklyAttribution.summaryText}</span>
+                </div>
+              </Card>
+            </section>
+
+            <PlatformCoverageHub
+              key={data.slug}
+              data={data}
+              supportCatalog={supportCatalog}
+              onInspectEngine={handleInspectEngine}
+              onSelectBrand={(brandSlug, categoryKey) => loadBrand(brandSlug, categoryKey)}
+              onSelectBrandCategory={(categoryKey) => loadBrand(data.slug, categoryKey)}
+            />
 
             {/* Share Modal */}
             <ShareModal

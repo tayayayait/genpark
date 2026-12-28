@@ -6,6 +6,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { Command } from "cmdk";
 import {
   Activity,
+  PenLine,
   ArrowRight,
   Calendar,
   Layers,
@@ -21,7 +22,8 @@ import { Button } from "@/components/ui/primitives";
 import { Chrome3DBrandLogo, Chrome3DSearchEmpty } from "@/components/ui/Chrome3DIcons";
 
 const NAV_ITEMS = [
-  { href: "/xray", label: "AI 추천 분석", icon: ScanSearch },
+  { href: "/", label: "문장 교정실", icon: PenLine },
+  { href: "/xray", label: "브랜드 분석", icon: ScanSearch },
   { href: "/map", label: "우리 동네 지도", icon: MapPin },
 ] as const;
 
@@ -47,6 +49,7 @@ export function AppShell({
   children: React.ReactNode;
 }) {
   const pathname = usePathname();
+  const proof = pathname === "/" || pathname.startsWith("/review/");
   const router = useRouter();
   const [cmdOpen, setCmdOpen] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -151,7 +154,8 @@ export function AppShell({
         본문으로 바로가기
       </a>
 
-      {/* Global Light Chrome Header */}
+      {!proof && <>
+      {/* Brand and map navigation */}
       <header className="sticky top-0 z-40 h-[66px] bg-[#FAF9F6]/90 backdrop-blur-md border-b border-[#E2E5EE]">
         <div className="max-w-[1380px] mx-auto h-full px-4 sm:px-6 xl:px-8 flex items-center justify-between gap-3">
           <div className="flex items-center gap-6">
@@ -165,7 +169,7 @@ export function AppShell({
                   CiteRay
                 </span>
                 <span className="hidden sm:inline-flex px-1.5 py-0.5 rounded-md bg-[#EDF1FF] text-[#0038FF] font-mono-code text-[10px] font-bold border border-[#C4D2FF]">
-                  AI X-RAY
+                  분석실
                 </span>
               </div>
             </Link>
@@ -271,7 +275,7 @@ export function AppShell({
                             ? "즉시 조회 + 실시간 탐색"
                             : quota.mode === "snapshot_only"
                               ? "저장된 주간 데이터"
-                              : "내장 예시 데이터"}
+                              : "주간 응답 저장본"}
                         </span>
                       </div>
                       {quota.mode !== "demo_offline" && <div className="flex justify-between">
@@ -307,7 +311,7 @@ export function AppShell({
           className="bg-[#FFF8CC] border-b border-[#FDE047] px-4 py-2 text-center text-xs font-semibold text-[#713F12]"
         >
           {quota.mode === "demo_offline"
-            ? `${quota.latestEdition} 기준 예시 데이터입니다. ‘토스’ 또는 ‘강남 치과’를 검색해 보세요.`
+            ? `${quota.latestEdition} 기준으로 저장한 주간 자료입니다. ‘토스’ 또는 ‘강남 치과’를 검색해 보세요.`
             : `오늘의 실시간 추가 조회 한도를 보호하고 있습니다 (${quota.dailyRemaining}/${quota.dailyLimit}). 저장된 대표 브랜드와 지역 데이터는 바로 보실 수 있습니다.`}
         </div>
       )}
@@ -357,13 +361,14 @@ export function AppShell({
         </div>
       )}
 
+      </>}
       {/* Main Content */}
       <main id="main-content" tabIndex={-1} className="flex-1 outline-none">
         {children}
       </main>
 
       {/* Global Light Studio Footer */}
-      <footer className="mt-14 border-t border-[#E2E5EE] bg-white">
+      {!proof && <footer className="mt-14 border-t border-[#E2E5EE] bg-white">
         <div className="max-w-[1380px] mx-auto px-4 sm:px-6 xl:px-8 py-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-5 text-xs text-[#52525B]">
           <div className="space-y-1.5">
             <div className="flex items-center gap-2 text-[#111111] font-bold text-sm">
@@ -404,7 +409,7 @@ export function AppShell({
             </a>
           </div>
         </div>
-      </footer>
+      </footer>}
 
       {/* Cmd+K Global Command Palette (Light Chrome Modal) */}
       {cmdOpen && (

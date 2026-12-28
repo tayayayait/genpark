@@ -4,6 +4,7 @@ import { GET } from "@/app/api/og/[type]/route";
 
 describe("Korean share cards", () => {
   it.each([
+    ["review", "slug=personal-finance-apps-ko&brand=토스&week=2026-12-27&claim=first"],
     ["brand", "brand=토스"],
     ["region", "region=seoul-gangnam&industry=services-health-dental"],
   ])("renders the complete %s PNG from the bundled snapshot", async (type, query) => {

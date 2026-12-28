@@ -1,5 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
+import { syncReviews } from "./review-archive.mjs";
 
 /**
  * Budget-conscious GenRank API v2 snapshot collector.
@@ -37,6 +38,7 @@ async function apiGet(endpoint, cacheFile, retries = 0) {
   const url = `${BASE}${endpoint}`;
   const res = await fetch(url, {
     signal: AbortSignal.timeout(12000),
+    redirect: "error",
     headers: {
       Authorization: `Bearer ${apiKey}`,
       Accept: "application/json",
@@ -82,11 +84,14 @@ async function main() {
   }
   latestWeek = latest.week_start;
   const outPath = path.join(rootDir, "data", "live-snapshot.json");
+  fs.mkdirSync(path.join(probeDir, latestWeek), { recursive: true });
+  if (process.argv.includes("--reviews")) {
+    return syncReviews(rootDir, latestWeek, outPath, apiGet);
+  }
   if (fs.existsSync(outPath) && JSON.parse(fs.readFileSync(outPath, "utf8")).latestWeek === latestWeek) {
     console.log(`Already current: ${latestWeek}`);
     return;
   }
-  fs.mkdirSync(path.join(probeDir, latestWeek), { recursive: true });
   const models = await apiGet("/models?language=ko", "models.json");
   const modelsRegional = await apiGet("/models?language=ko&scope=regional", "models-regional.json");
   const regions = await apiGet("/regions?language=ko", "regions.json");

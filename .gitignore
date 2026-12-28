@@ -35,6 +35,7 @@ yarn-error.log*
 /data/runtime-cache/
 /data/probe/
 /data/live-snapshot.*.tmp
+/data/review-weeks.*.tmp
 *.db
 *.db-journal
 

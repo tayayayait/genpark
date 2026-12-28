@@ -32,7 +32,7 @@ export async function generateMetadata({
 
   const ogUrl = `/api/og/brand?brand=${encodeURIComponent(resolvedBrand)}`;
   return {
-    title: `${resolvedBrand} AI 추천 원인 분석`,
+    title: `${resolvedBrand} AI 답변과 출처`,
     description: `${resolvedBrand}의 전체 AI 플랫폼 추천률, 출처 유형, 측정 분야, 실제 답변 원문 근거 및 개선 체크리스트 리포트`,
     openGraph: {
       title: `${resolvedBrand} AI 추천 성적표 | CiteRay`,

@@ -1,9 +1,9 @@
-import { getHomeDashboardData } from "@/infrastructure/genrank/repository";
-import { HomeClient } from "@/components/home/HomeClient";
+import { ReviewScreen, reviewMetadata } from "@/components/review/ReviewScreen";
+import { reviewTopics } from "@/domain/review";
 
-export const dynamic = "force-dynamic";
+const slug = reviewTopics[0].slug;
+export const metadata = reviewMetadata(slug, {}, true);
 
-export default async function HomePage() {
-  const data = await getHomeDashboardData();
-  return <HomeClient data={data} />;
+export default function HomePage() {
+  return <ReviewScreen slug={slug} />;
 }
