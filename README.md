@@ -6,6 +6,10 @@
 
 [교정실 열기](https://citeray.vercel.app/) · [토스 주간 검토](https://citeray.vercel.app/review/personal-finance-apps-ko?week=2026-12-27&brand=토스&claim=first) · [카카오뱅크 재검토](https://citeray.vercel.app/review/financial-banks-best-general-3?week=2026-12-27&brand=카카오뱅크&claim=first#weekly)
 
+**[한국어 음성으로 시연 영상 보기](https://www.youtube.com/watch?v=V34zXs1xG40)** · [00:13 두 답변 실험](https://www.youtube.com/watch?v=V34zXs1xG40&t=13s) · [00:37 출처 포함 복사](https://www.youtube.com/watch?v=V34zXs1xG40&t=37s) · [00:49 주차별 원문 대조](https://www.youtube.com/watch?v=V34zXs1xG40&t=49s)
+
+영상은 [이 버전](https://github.com/tayayayait/genpark/commit/1f5d190ced896ff47f476e32d4c31b57cf6981ac)의 실제 화면을 Playwright로 녹화하고 Python, Pillow, FFmpeg로 편집했습니다. OpenAI Sound로 한국어 AI 내레이션을 제작했습니다. 마지막 장면은 서버 키가 연결된 로컬 빌드에서 [12월 20일 모임통장 질문](https://citeray.vercel.app/review/financial-banks-best-general-3?week=2026-12-20&brand=카카오뱅크&claim=first)과 당시 최신 원문을 대조한 결과입니다. 이후 새 측정이 공개되면 조회 결과가 달라질 수 있습니다.
+
 ## 두 답변만 봤다면?
 
 ChatGPT와 Gemini만 읽은 편집자는 “두 곳 모두 토스를 먼저 언급했다”고 쓸 수 있습니다. **나머지 4건 펼치기**를 누르면 다른 네 곳에서는 모두 뱅크샐러드가 먼저 나왔음을 확인할 수 있습니다. 여섯 곳 중 두 곳을 고르는 15가지 조합에서 토스가 두 번 다 앞선 경우는 이 한 쌍뿐입니다.
