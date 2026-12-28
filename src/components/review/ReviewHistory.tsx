@@ -2,12 +2,13 @@ import Link from "next/link";
 import { ArrowRight, ArrowUpRight, Bookmark, Trash2, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
+import { GenRankSource } from "@/components/ui/GenRankSource";
 import {
   claims, compareEditions, reviewPath, reviewTopics, type Brand, type Claim,
   type Edition, type Review, type Selection,
 } from "@/domain/review";
 
-export type Latest = Record<string, { week: string; brands: Brand[] }>;
+export type Latest = Record<string, Edition>;
 type Saved = Selection & {
   mentions: number; firsts: number; n: number; hold: boolean; brandId: string; name: string;
 };
@@ -76,6 +77,7 @@ export function Shelf({ saved, latest, toggle }: ReturnType<typeof useShelf> & {
               {topic?.topic} · {item.name} · {claims[item.claim]} <ArrowUpRight size={15} />
             </Link>
             <small>{item.week} · {item.hold && "판정 보류 · "}언급 {item.mentions}/{item.n} · 첫 등장 {item.firsts}/{item.n}</small>
+            <GenRankSource page="q" slug={item.slug} label="GenRank.com 질문" />
             {next?.week > item.week ? brand ?
               <Link className="revisit" href={reviewPath({ ...item, week: next.week, brand: brand.slug }) + "#weekly"} onClick={() => dialog.current?.close()}>
                 새 측정 확인하기 <ArrowRight size={14} />
@@ -88,7 +90,8 @@ export function Shelf({ saved, latest, toggle }: ReturnType<typeof useShelf> & {
   </>;
 }
 
-export function Weekly({ editions, edition, brand, claim }: {
+export function Weekly({ editions, edition, brand, claim, currentOnly }: {
+  currentOnly: boolean;
   editions: Edition[]; edition: Edition; brand: Brand; claim: Claim;
 }) {
   const previous = editions.find(q => q.week < edition.week);
@@ -103,6 +106,9 @@ export function Weekly({ editions, edition, brand, claim }: {
       <div className="week-pair">
         {[previous, edition].map((q, i) => {
           const r = i ? diff.after : diff.before;
+          if (i && currentOnly) return <div key={q.week} className="week-live">
+            {q.week} · v{q.version} · API<b>{r.hold ? "판정 보류" : `${claim === "first" ? "첫 등장" : "언급"} ${claim === "first" ? r.firsts : r.mentions}/${r.n}건`}</b>
+          </div>;
           return <Link key={q.week} href={reviewPath({ slug: q.slug, week: q.week, brand: i ? brand.slug : oldBrand.slug, claim })}>
             {q.week} · v{q.version}<b>{r.hold ? "판정 보류" : `${claim === "first" ? "첫 등장" : "언급"} ${claim === "first" ? r.firsts : r.mentions}/${r.n}건`}</b>
           </Link>;
@@ -120,7 +126,8 @@ export function Weekly({ editions, edition, brand, claim }: {
         </div>)}
       </details>
     </> : <p>같은 브랜드로 대조할 이전 측정 자료가 없습니다.</p>}
-    {edition.week === next.week ? <small>새 측정 없음 · 최신 저장본 {next.week}</small> :
+    <GenRankSource page="q" slug={edition.slug} label={"출처 GenRank.com · " + edition.topic} />
+    {edition.week === next.week ? <small>{currentOnly ? "API로 확인한 측정 주" : "최근 저장본"} {next.week}</small> :
       newBrand ? <Link className="revisit" href={reviewPath({ slug: next.slug, week: next.week, brand: newBrand.slug, claim }) + "#weekly"}>
         {next.week} 자료로 다시 확인 <ArrowRight size={15} />
       </Link> : <small>새 측정에서 같은 브랜드를 확인할 수 없습니다.</small>}

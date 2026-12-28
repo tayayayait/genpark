@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { claims, reviewPath, reviewSentence } from "@/domain/review";
-import { readReview, latestByQuestion, type ReviewQuery } from "@/infrastructure/genrank/reviews";
+import { readReview, latestByQuestion, publicationExamples, type ReviewQuery } from "@/infrastructure/genrank/reviews";
 import { ReviewDesk } from "./ReviewDesk";
 
 export function reviewMetadata(slug: string, query: ReviewQuery, home = false): Metadata {
@@ -27,5 +27,6 @@ export function ReviewScreen({ slug, query = {} }: { slug: string; query?: Revie
   if (!selected) notFound();
   const { edition, claim, brand, choices } = selected;
   const selection = { slug, week: edition.week, brand: brand.slug, claim };
-  return <ReviewDesk key={reviewPath(selection)} initial={selection} editions={choices} latest={latestByQuestion} />;
+  return <ReviewDesk key={reviewPath(selection) + (query.week ? ":saved" : ":latest")} initial={selection}
+    pinned={!!query.week} editions={choices} latest={latestByQuestion} examples={publicationExamples} />;
 }

@@ -149,8 +149,9 @@ export function reviewSentence(edition: Edition, brand: Brand, claim: Claim) {
   const suggestion = hold ? "" : `${intro} ${claim === "mention" ? `${mentionText} ${subject} 등장했다.` : detail}`;
   const sourceCopy = hold ? "" : [
     suggestion, "", `질문  “${edition.text}”`,
-    `${edition.week} 측정 주 · ${brand.name} 언급 ${mentions}/${n}건 · 첫 등장 ${firsts}/${n}건`,
+    `${edition.week} 측정 주 · v${edition.version} · ${brand.name} 언급 ${mentions}/${n}건 · 첫 등장 ${firsts}/${n}건`,
     `출처  GenRank.com · ${questionSource(edition.slug)}`,
+    `브랜드  https://www.genrank.com/ko-kr/e/${encodeURIComponent(brand.slug)}`,
   ].join("\n");
   return { rows, total, n, mentions, firsts, exceptions, hold, verdict, suggestion, sourceCopy };
 }

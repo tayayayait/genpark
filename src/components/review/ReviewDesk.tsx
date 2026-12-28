@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useRef, useState, useTransition } from "react";
+import { useEffect, useMemo, useRef, useState, useTransition } from "react";
 import { toast } from "sonner";
 import {
   ArrowDownRight, ArrowRight, Bookmark, CalendarDays, Check, ChevronDown, CircleHelp,
@@ -11,14 +11,19 @@ import {
 import { GenRankSource } from "@/components/ui/GenRankSource";
 import { withJosa } from "@/lib/utils";
 import {
-  claims, defaultPair, manuscript, matchManuscript, resolveSelection, reviewPath,
+  claims, defaultPair, manuscript, matchManuscript, reviewPath,
   reviewSentence, reviewTopics, type Claim, type Edition, type ReviewRow, type Selection,
 } from "@/domain/review";
-import { Evidence } from "./ProofEvidence";
-import { SourceCheck, SourceTrail } from "./SourceCheck";
+import { deskReview } from "@/domain/desk-review";
+import { useReviewSources, type Ready, type SourceState } from "./useReviewSources";
+import { Evidence, measuredAt, ProofLinks } from "./ProofEvidence";
+import { reasons, SourceCheck, SourceTrail } from "./SourceCheck";
 import { PairStudy } from "./PairStudy";
 import { Shelf, useShelf, Weekly, type Latest } from "./ReviewHistory";
+import { checkIssues, PublicationDesk, RecordIssue, usePublications } from "./PublicationDesk";
+import { priorities, type Publication } from "@/domain/publication";
 import "./proof.css";
+import "./publication.css";
 
 function Picker({ label, value, items, select }: {
   label: string; value: string; items: [string, string][]; select: (value: string) => void;
@@ -53,13 +58,30 @@ function Wordmark() {
   </Link>;
 }
 
-export function ReviewDesk({ initial, editions, latest }: {
-  initial: Selection; editions: Edition[]; latest: Latest;
+export function ReviewDesk({ initial, editions, latest, examples, pinned }: {
+  initial: Selection; editions: Edition[]; latest: Latest; examples: Publication[]; pinned: boolean;
 }) {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
-  const { edition, brand, claim } = resolveSelection(editions, initial.slug, initial)!;
-  const result = reviewSentence(edition, brand, claim);
+  const book = usePublications();
+  const [tracking, setTracking] = useState(false);
+  const [selectedId, setSelectedId] = useState("");
+  const sample = !book.items.length;
+  const watching = sample && tracking ? examples : book.items;
+  const { results, refresh } = useReviewSources([initial.slug, ...watching.map(p => p.snapshot.question.slug)], latest);
+  const feed: SourceState = results[initial.slug] ?? { status: "loading" };
+  const ready = feed.status === "ready" ? feed : undefined;
+  // Unpinned visits follow validated API data until editing starts. Never swap a user's proof mid-edit.
+  type Pick = "archive" | { source: Ready; brandId: string; claim: Claim };
+  const [pick, setPick] = useState<Pick | null>(pinned ? "archive" : null);
+  const manual = pick && pick !== "archive" ? pick : undefined;
+  const source = pick === "archive" ? undefined : manual?.source ?? ready;
+  const { edition, brand, claim, result, selection, archive, live, reproducible } =
+    deskReview(editions, initial, source?.current, manual);
+  const target = ready?.current.brands.find(b => b.id === brand.id);
+  const canActivate = ready && target && (!live || source !== ready);
+  const activeKey = reviewPath(selection) + (live ? source?.checkedAt : "archive");
+  const effectiveWeeks = live ? [edition, ...editions.filter(q => q.week !== edition.week)] : editions;
   const pair = defaultPair(result);
   const [mobilePane, setMobilePane] = useState<"draft" | "pair" | "evidence">("draft");
   const showEvidence = !pair || mobilePane === "evidence";
@@ -81,13 +103,41 @@ export function ReviewDesk({ initial, editions, latest }: {
   const [copyPreview, setCopyPreview] = useState({ text: "", manual: false });
   const copyDialog = useRef<HTMLDialogElement>(null);
   const shelf = useShelf();
-  const path = reviewPath(initial);
+  const entries = useMemo(() => checkIssues(watching, slug => {
+    const feed = results[slug];
+    if (feed?.status === "ready") {
+      return { edition: feed.current, label: feed.source === "api" ? "GenRank API" : "서버 캐시", pending: false };
+    }
+    return { edition: latest[slug], label: "저장본 기준", pending: feed?.status !== "error",
+      warning: feed?.status === "error" ? reasons[feed.reason][0] : feed?.status === "slow" ? "응답이 늦어지고 있습니다." : "" };
+  }), [watching, results, latest]);
+  const needsCheck = sample ? [] : entries.filter(e => !e.data.pending && !e.audit.resolved && e.audit.status !== "keep");
+  const due = needsCheck.length;
+  const urgent = needsCheck[0];
+  function showIssues(id: string) {
+    setSelectedId(id);
+    setTracking(true);
+    window.scrollTo({ top: 0 });
+  }
+  const path = reviewPath(selection);
   const saved = shelf.saved.some(item => reviewPath(item) === path);
   const critical = result.rows.find(r => r.issue) || result.exceptions[0] || result.rows[0];
   const tone = result.hold || editing ? "held" : result.exceptions.length && !applied ? "needs-edit" : "approved";
+  function choose(value: Pick) {
+    setPick(value);
+    setEditing(false); setApplied(false); setUnmatched(false); setOpen(null); setMobilePane("draft");
+  }
+  function lockProof() {
+    if (pick === null) setPick(live && source ? { source, brandId: brand.id, claim } : "archive");
+  }
   function navigate(next: Partial<Selection>) {
-    const url = reviewPath({ ...initial, ...next });
-    if (url === path) { setEditing(false); setApplied(false); setUnmatched(false); return; }
+    if (live && source && !next.week) {
+      const chosen = edition.brands.find(b => b.slug === (next.brand ?? brand.slug));
+      if (chosen) choose({ source, brandId: chosen.id, claim: next.claim ?? claim });
+      return;
+    }
+    const url = reviewPath({ ...selection, ...next });
+    if (url === reviewPath(initial) && (pinned || !next.week)) { choose("archive"); return; }
     startTransition(() => router.push(url, { scroll: false }));
   }
   function inspect(row: ReviewRow) {
@@ -135,11 +185,15 @@ export function ReviewDesk({ initial, editions, latest }: {
       <div className="press-width mast-row">
         <Wordmark />
         <nav aria-label="주 메뉴">
-          <Link href="/" aria-current="page">문장 교정실</Link>
+          <button aria-pressed={!tracking} onClick={() => setTracking(false)}>문장 교정실</button>
+          <button aria-pressed={tracking} onClick={() => showIssues("")}>발행 후 점검 {due > 0 && <b>{due}</b>}</button>
           <Link href="/xray">브랜드 분석</Link>
           <Link href="/map">동네 지도</Link>
         </nav>
         <div className="mast-actions">
+          <button className="mobile-follow" onClick={() => tracking ? setTracking(false) : showIssues("")}>
+            {tracking ? "교정실로" : "발행 후 점검"}{!tracking && due > 0 && <b>{due}</b>}
+          </button>
           <a href="#review-help" className="help"><CircleHelp size={16} /> 이용 방법</a>
           <Shelf {...shelf} latest={latest} />
           <details className="compact-nav" ref={menu}
@@ -147,7 +201,8 @@ export function ReviewDesk({ initial, editions, latest }: {
             onKeyDown={e => { if (e.key === "Escape") { e.currentTarget.open = false; e.currentTarget.querySelector("summary")?.focus(); } }}>
             <summary aria-label="메뉴"><Menu size={21} /></summary>
             <div onClick={() => { if (menu.current) menu.current.open = false; }}>
-              <Link href="/">문장 교정실</Link>
+              <button onClick={() => setTracking(false)}>문장 교정실</button>
+              <button onClick={() => showIssues("")}>발행 후 점검</button>
               <Link href="/xray">브랜드 분석</Link>
               <Link href="/map">동네 지도</Link>
               <a href="#review-help">이용 방법</a>
@@ -158,35 +213,66 @@ export function ReviewDesk({ initial, editions, latest }: {
     </header>
 
     <div className="press-width">
+      {tracking && <>
+        <div className="proof-head issue-heading">
+          <div><h1>발행 후 <span>점검</span></h1>
+          <p>지난 호의 문장과 새 응답을 대조해 정정할 내용과 후속 소식을 구분합니다.</p></div>
+        </div>
+        <PublicationDesk entries={entries} book={book} selected={selectedId} select={setSelectedId}
+          sample={sample} copy={copy} leave={() => setTracking(false)} refresh={refresh} />
+      </>}
+      <div hidden={tracking}>
+      {urgent && <button className="issue-alert" onClick={() => showIssues(urgent.item.id)}>
+        <b>점검할 문장 {due}건</b>
+        <span>{urgent.item.label} · {urgent.audit.brand.name}</span>
+        <strong>{priorities[urgent.audit.status]} <ArrowRight size={16} /></strong>
+      </button>}
       <div className="proof-head">
         <div>
           <h1>AI 인용 문장 <span>교정실<svg viewBox="0 0 144 14" preserveAspectRatio="none" aria-hidden>
             <path d="M3 10Q48 0 141 5M25 12Q69 5 124 8" fill="none" stroke="currentColor" strokeLinecap="round" strokeWidth="2.3"/>
           </svg></span></h1>
-          <p>뉴스레터 발행 전, 원고 한 줄을 실제 AI 답변과 대조하세요.</p>
+          <p>뉴스레터 한 줄을 발행 전후로 AI 원문과 대조하세요.</p>
         </div>
         <div className="week-controls">
           <label className="week-picker">
             <CalendarDays size={16} /><span>측정 주</span>
-            <select aria-label="측정 주" disabled={pending || editing} value={edition.week} onChange={event => {
-              const target = editions.find(q => q.week === event.target.value);
-              if (!target?.brands.length) return toast.error("이 주차에 확인 가능한 브랜드가 없습니다.");
-              const same = target.brands.find(b => b.id === brand.id);
+            <select aria-label="측정 주" disabled={pending || editing} value={live ? "live" : edition.week} onChange={event => {
+              if (event.target.value === "live" && ready && target) return choose({ source: ready, brandId: target.id, claim });
+              const selectedWeek = editions.find(q => q.week === event.target.value);
+              if (!selectedWeek?.brands.length) return toast.error("이 주차에 확인 가능한 브랜드가 없습니다.");
+              const same = selectedWeek.brands.find(b => b.id === brand.id);
               if (!same) toast.info("같은 브랜드가 없어 해당 주의 기본 브랜드를 표시합니다.");
-              navigate({ week: target.week, brand: (same || target.brands[0]).slug });
+              navigate({ week: selectedWeek.week, brand: (same || selectedWeek.brands[0]).slug });
             }}>
-              {editions.map(q => <option key={q.week} value={q.week}>{q.week.replaceAll("-", ". ")}</option>)}
+              {(live || target) && <option value="live">{(live ? edition.week : ready?.current.week)?.replaceAll("-", ". ")} · API</option>}
+              {editions.map(q => <option key={q.week} value={q.week}>{q.week.replaceAll("-", ". ")} · 저장본</option>)}
             </select><ChevronDown size={15} />
           </label>
           <button className="paper-button compare-now" aria-haspopup="dialog" disabled={editing || pending}
             onClick={() => setComparing(true)}><RefreshCw size={16} />최신 원문 대조</button>
         </div>
       </div>
+      <div className="feed-status" data-state={feed.status}>
+        <span role="status">
+          {live && source ? <><i />{source.source === "cache" ? "GenRank 캐시" : "GenRank API"} · {measuredAt(new Date(source.checkedAt).toISOString())} 조회</> :
+            <>{edition.week} 저장본{pinned || pick === "archive" ? " 고정" : ""}</>}
+          {feed.status === "loading" && " · 새 원문 확인 중…"}
+          {feed.status === "slow" && " · 조회가 늦어지고 있습니다. 현재 자료로 교정할 수 있습니다."}
+          {feed.status === "error" && " · " + reasons[feed.reason][0]}
+          {ready && !target && " · 새 응답에서 같은 브랜드가 확인되지 않아 저장본을 유지합니다."}
+        </span>
+        {canActivate && <button disabled={editing || pending} onClick={() => choose({ source: ready, brandId: target.id, claim })}>
+          최신 응답으로 교정 <ArrowRight size={14} />
+        </button>}
+        {feed.status === "error" && feed.reason !== "offline" && feed.reason !== "quota" &&
+          <button disabled={editing || pending} onClick={() => refresh(initial.slug)}>다시 시도</button>}
+      </div>
       <section id="sheet" className="proof-sheet" aria-label="문장과 근거 검토" aria-busy={pending}>
         <fieldset className="toolbar" disabled={pending || editing}>
           <legend className="sr-only">검토 조건</legend>
           <Picker label="질문" value={edition.slug} items={reviewTopics.map(q => [q.slug, q.slug === edition.slug ? edition.text : q.topic])}
-            select={slug => startTransition(() => router.push(`/review/${slug}?week=${edition.week}&claim=${claim}`, { scroll: false }))} />
+            select={slug => startTransition(() => router.push(`/review/${slug}?${!live && pinned ? "week=" + edition.week + "&" : ""}claim=${claim}`, { scroll: false }))} />
           <Picker label="브랜드" value={brand.slug} items={edition.brands.map(b => [b.slug, b.name])}
             select={brand => navigate({ brand })} />
           <Picker label="검토 표현" value={claim} items={Object.entries(claims)}
@@ -198,7 +284,7 @@ export function ReviewDesk({ initial, editions, latest }: {
           {pair && <button aria-pressed={mobilePane === "pair"} disabled={editing || pending} onClick={() => changePane("pair")}>두 답변 실험</button>}
           <button aria-pressed={mobilePane === "evidence"} disabled={editing || pending} onClick={() => changePane("evidence")}>원문 {total}건</button>
         </div>
-        <div className="proof-spread" data-pane={mobilePane} inert={pending}>
+        <div className="proof-spread" data-pane={pair || mobilePane !== "pair" ? mobilePane : "evidence"} inert={pending} onClickCapture={lockProof} onChangeCapture={lockProof}>
           <article className={`manuscript ${tone}`}>
             <div className="desk-line">
               <h2><FilePenLine size={19} />{applied ? "수정한 원고" : "검토할 문장"}</h2>
@@ -240,6 +326,7 @@ export function ReviewDesk({ initial, editions, latest }: {
                 {result.hold ? <p>원문과 등장 순서가 확인된 응답만 집계했습니다. 전체를 단정할 수 없어 교정과 복사를 보류합니다. 다른 측정 주나 질문을 선택해 보세요.</p> :
                   applied ? <p className="old-copy">{manuscript(edition, brand, claim)}</p> :
                   <p>{before}<mark>{emphasis}</mark>{after}</p>}
+                <ProofLinks edition={edition} brand={brand} />
               </div>
               <div className="proof-actions">
                 {!result.hold && <>
@@ -250,12 +337,14 @@ export function ReviewDesk({ initial, editions, latest }: {
                     <Copy size={16} /> 출처 포함 복사
                   </button>
                 </>}
-                <button className="text-action" aria-pressed={saved} onClick={() => shelf.toggle(initial, result, brand)}>
+                {reproducible && <><button className="text-action" aria-pressed={saved} onClick={() => shelf.toggle(selection, result, brand)}>
                   <Bookmark size={16} fill={saved ? "currentColor" : "none"} /> {saved ? "저장됨" : "저장"}
                 </button>
                 <button className="text-action" onClick={() => copy(new URL(path, location.origin).href, "검토 조건과 측정 주를 고정한 링크를 복사했습니다.")}>
                   <Link2 size={17} /> 공유
-                </button>
+                </button></>}
+                {!reproducible && <small>저장본과 다른 자료입니다. 발행 기록에 근거를 보존하세요.</small>}
+                <RecordIssue {...{ edition, result, brand, claim, applied, book }} show={showIssues} />
               </div>
             </>}
           </article>
@@ -267,13 +356,12 @@ export function ReviewDesk({ initial, editions, latest }: {
                 <button aria-pressed={showEvidence} aria-controls="responses"
                   onClick={() => changePane("evidence")}>원문 {total}건</button>
               </div>
-              <GenRankSource page="q" slug={edition.slug} />
             </div>
             {pair && <div id="pair-view" hidden={showEvidence}>
-              <PairStudy initial={pair} result={result} brand={brand} claim={claim} inspect={inspect} copy={copy} />
+              <PairStudy key={activeKey} edition={edition} initial={pair} result={result} brand={brand} claim={claim} inspect={inspect} copy={copy} />
             </div>}
             <div hidden={!showEvidence}>
-              <Evidence brand={brand} claim={claim} result={result} open={open} onOpen={setOpen} />
+              <Evidence edition={edition} brand={brand} claim={claim} result={result} open={open} onOpen={setOpen} />
             </div>
             <button className="return-draft" onClick={() => {
               changePane("draft");
@@ -284,26 +372,27 @@ export function ReviewDesk({ initial, editions, latest }: {
         </div>
       </section>
       <div className="source-line">
-        <span>{edition.week} 측정 주 · {total}건 저장본 · GenRank v{edition.version}</span>
+        <span>{edition.week} 측정 주 · {total}건 {live ? "API 응답" : "저장본"} · GenRank v{edition.version}</span>
         <div>
-          <GenRankSource page="q" slug={edition.slug} label="출처 GenRank.com" />
-          <GenRankSource page="e" slug={brand.slug} label={brand.name} />
-          <GenRankSource page="c" slug={edition.category} label="분야 원문" />
+          <GenRankSource page="q" slug={edition.slug} label={edition.topic + " 질문"} />
+          <GenRankSource page="c" slug={edition.category} label={edition.categoryName + " 분야"} />
         </div>
       </div>
       <div className="studies">
         <SourceTrail {...{ edition, result, claim, brand, inspect }} run={() => setComparing(true)} />
-        <Weekly editions={editions} edition={edition} brand={brand} claim={claim} />
+        <Weekly editions={effectiveWeeks} edition={edition} brand={brand} claim={claim} currentOnly={!reproducible} />
       </div>
       <section className="more-reviews">
         <h2>다른 문장도 검토하기</h2>
         {reviewTopics.map(q => <Link key={q.slug} href={`/review/${q.slug}`}>{q.topic} <ArrowRight size={15} /></Link>)}
       </section>
+      </div>
       <section id="review-help">
         <h2>교정실 이용 방법</h2>
+        <p>‘발행 후 점검’에서 이미 발행한 문장과 새 응답을 비교합니다. 지난 호의 사실이 틀렸다면 정정문을, 새 주차에 수치가 달라졌다면 후속 문구를 복사하세요. 측정 조건이 다르면 직접 비교를 보류합니다.</p>
         <p>‘두 답변 실험’에서 서비스를 두 곳 고르고 나머지 답변을 펼쳐 보세요. 이름을 누르면 해당 원문으로 이동합니다.</p>
         <p>질문과 브랜드를 고른 뒤 ‘모두 언급’과 ‘모두 먼저 언급’을 바꿔 보세요. 밑줄을 누르면 대조한 응답으로 이동합니다. 한 줄씩 펼쳐 원문과 연결된 출처를 확인하세요.</p>
-        <p>수정안을 적용하거나 교정 문장을 출처와 함께 복사하세요. 보관함에는 검토 조건과 집계가, 공유 링크에는 검토 조건만 남습니다. 직접 쓴 원고는 저장하지 않습니다.</p>
+        <p>수정안을 적용하거나 교정 문장을 출처와 함께 복사하세요. 보관함에는 검토 조건과 집계만 저장합니다. ‘발행 기록하기’로 선택한 문장과 근거는 이 브라우저에만 보관합니다. 편집 중인 원고는 서버로 보내지 않습니다.</p>
         <p>GenRank의 해당 주 답변에서 브랜드 ID와 등장 순서를 확인합니다. 서비스별 가중치와 4주 평균은 쓰지 않습니다. GenRank 원문 페이지는 이후 측정에 따라 달라질 수 있습니다.</p>
         <div className="related-links">
           <Link href={`/brand/${encodeURIComponent(brand.slug)}`}>{brand.name} 관련 질문 →</Link>
@@ -313,7 +402,11 @@ export function ReviewDesk({ initial, editions, latest }: {
       </section>
       <footer><Wordmark /><GenRankSource label="데이터 출처 GenRank.com API v2" /></footer>
     </div>
-    {comparing && <SourceCheck {...{ edition, editions, result, claim, brand, copy }} close={() => setComparing(false)} />}
+    {comparing && <SourceCheck {...{ editions, claim, brand, copy }} state={feed}
+      edition={archive.edition} result={reviewSentence(archive.edition, brand, claim)}
+      retry={() => refresh(initial.slug)}
+      activate={canActivate ? () => choose({ source: ready, brandId: target.id, claim }) : undefined}
+      close={() => setComparing(false)} />}
     <dialog className="proof-modal" ref={copyDialog} aria-labelledby="copy-title">
       <div className="desk-line"><h2 id="copy-title">{copyPreview.manual ? "직접 복사하기" : "복사한 내용"}</h2><button className="icon-action" aria-label="닫기" onClick={() => copyDialog.current?.close()}><X /></button></div>
       {copyPreview.manual && <p>자동 복사가 제한되어 있습니다. 아래 내용을 선택해 복사하세요.</p>}

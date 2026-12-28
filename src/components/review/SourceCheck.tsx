@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState } from "react";
 import { ArrowUpRight, Check, ChevronDown, CircleHelp, Copy, RefreshCw, X } from "lucide-react";
 import { GenRankSource } from "@/components/ui/GenRankSource";
-import { prepareEdition, reviewSentence, type Brand, type Claim, type Edition, type Review, type ReviewRow } from "@/domain/review";
-import { compareSources, readSourceResult, type ReviewFailure } from "@/domain/review-source";
-import { Highlight, measuredAt, ServiceMark } from "./ProofEvidence";
+import { reviewSentence, type Brand, type Claim, type Edition, type Review, type ReviewRow } from "@/domain/review";
+import { compareSources, type ReviewFailure } from "@/domain/review-source";
+import type { SourceState } from "./useReviewSources";
+import { Highlight, measuredAt, ProofLinks, ServiceMark } from "./ProofEvidence";
 
 type Context = { edition: Edition; result: Review; brand: Brand; claim: Claim };
 
@@ -25,21 +26,18 @@ export function SourceTrail({ edition, result, brand, claim, inspect, run }: Con
     </ol>
     <p>{brand.name} · {claim === "first" ? "첫 등장" : "언급"} <b>{claim === "first" ? result.firsts : result.mentions}/{result.n}건</b>
       {result.hold && " · 확인할 수 없는 응답이 있어 판정 보류"}</p>
+    <ProofLinks edition={edition} brand={brand} />
     <details className="api-trace">
       <summary>API 경로와 집계 기준</summary>
       <code>GET /api/v2/questions/{edition.slug}/results?language=ko</code>
       <p>측정 방식 v{edition.version} · 같은 질문과 주차의 응답에서 role이 answer인 항목만 확인합니다. 선택한 브랜드 ID가 있으면 언급, rank가 1이면 첫 등장입니다. 광고 순위나 품질 평가와 무관합니다.</p>
       <p>원문·순서가 빠진 응답은 집계에서 제외하고 확정 문장도 만들지 않습니다.</p>
-      <GenRankSource page="q" slug={edition.slug} label="출처 GenRank.com · 질문 보기" />
     </details>
     <button className="revisit" onClick={run} aria-haspopup="dialog"><RefreshCw size={15} /> 최신 원문 대조</button>
   </section>;
 }
 
-type State = { status: "loading" | "slow" } | { status: "error"; reason: ReviewFailure } |
-  { status: "ready"; current: Edition; checkedAt: number; source: "api" | "cache" };
-
-const reasons: Record<ReviewFailure, [string, string]> = {
+export const reasons: Record<ReviewFailure, [string, string]> = {
   empty: ["아직 공개된 응답이 없습니다", "빈 결과를 ‘언급 0건’으로 세지 않습니다. 측정이 끝난 뒤 다시 확인해 주세요."],
   partial: ["여섯 답변이 모두 확인되지 않았습니다", "누락되거나 중복된 응답이 있어 새 집계를 보류합니다."],
   stale: ["저장본보다 이전 자료가 도착했습니다", "기존 자료를 유지했습니다. 다음 주차가 공개되면 다시 확인해 주세요."],
@@ -51,7 +49,7 @@ const reasons: Record<ReviewFailure, [string, string]> = {
 };
 
 export function SourceStatus({ state, week, retry, useSaved }: {
-  state: Exclude<State, { status: "ready" }>; week: string;
+  state: Exclude<SourceState, { status: "ready" }>; week: string;
   retry: () => void; useSaved: () => void;
 }) {
   const failure = state.status === "error" && state.reason;
@@ -106,10 +104,11 @@ function Comparison({ edition, result, brand, claim, current, copy, fallback, ea
     <div className="compare-counts">
       {[result, after].map((r, i) => <div key={i}>
         <span>{i ? label : beforeLabel}</span>
-        <strong>{i && missing ? "브랜드 미확인" : `${claim === "first" ? "첫 등장" : "언급"} ${claim === "first" ? r.firsts : r.mentions}/${r.n}건`}</strong>
+        <strong>{i && missing ? "브랜드 미확인" : r.hold ? "판정 보류" : `${claim === "first" ? "첫 등장" : "언급"} ${claim === "first" ? r.firsts : r.mentions}/${r.n}건`}</strong>
         <small>{i ? current.week : edition.week} · v{i ? current.version : edition.version}</small>
       </div>)}
     </div>
+    <ProofLinks edition={current} brand={activeBrand} />
     {diff.differentSetup && <p className="unknown">질문, 측정 방식 또는 서비스 구성이 달라 단순 증감으로 해석할 수 없습니다.</p>}
     <p role="status">{diff.count ? `원문이나 근거가 달라진 서비스가 ${diff.count}곳입니다.` :
       "모든 서비스의 원문, 등장 순서와 인용 링크가 같습니다."} 행을 열어 확인하세요.</p>
@@ -135,7 +134,8 @@ function Comparison({ edition, result, brand, claim, current, copy, fallback, ea
   </>;
 }
 
-export function SourceCheck({ edition, editions, result, brand, claim, copy, close }: Context & {
+export function SourceCheck({ edition, editions, result, brand, claim, copy, close, state, retry, activate }: Context & {
+  state: SourceState; retry: () => void; activate?: () => void;
   editions: Edition[]; copy: (text: string) => Promise<boolean>; close: () => void;
 }) {
   const latest = editions[0];
@@ -143,49 +143,9 @@ export function SourceCheck({ edition, editions, result, brand, claim, copy, clo
   const baseline = edition.week < latest.week ? edition :
     editions.find(q => q.week < edition.week && q.brands.some(b => b.id === brand.id));
   const dialog = useRef<HTMLDialogElement>(null);
-  const [state, setState] = useState<State>({ status: "loading" });
-  const [attempt, setAttempt] = useState(0);
   useEffect(() => {
     dialog.current?.showModal();
   }, []);
-  useEffect(() => {
-    const controller = new AbortController();
-    let active = true;
-    const slow = setTimeout(() => { if (active) setState({ status: "slow" }); }, 1800);
-    const timer = setTimeout(() => controller.abort(), 11000);
-    async function load(): Promise<State> {
-      const response = await fetch("/api/review/latest?" + new URLSearchParams({ slug: edition.slug }), {
-        cache: "no-store", signal: controller.signal,
-      });
-      if (response.status === 204) return { status: "error", reason: "empty" };
-      if (response.status === 429) return { status: "error", reason: "quota" };
-      if (response.status === 504) return { status: "error", reason: "timeout" };
-      const body: unknown = await response.json();
-      const parsed = readSourceResult(body, edition.slug, latest.week);
-      if (!parsed.ok) return { status: "error", reason: parsed.reason };
-      if (!response.ok) return { status: "error", reason: "unavailable" };
-      return { status: "ready", current: prepareEdition(parsed.data), checkedAt: parsed.checkedAt, source: parsed.source };
-    }
-    // A mount discarded in the same turn (including React strict mode) must not start a request.
-    queueMicrotask(async () => {
-      if (!active) return;
-      try {
-        const value = await load();
-        if (active) setState(value);
-      } catch {
-        if (active) setState({ status: "error", reason: controller.signal.aborted ? "timeout" : "unavailable" });
-      } finally {
-        clearTimeout(timer);
-        clearTimeout(slow);
-      }
-    });
-    return () => {
-      active = false;
-      clearTimeout(timer);
-      clearTimeout(slow);
-      controller.abort();
-    };
-  }, [edition.slug, latest.week, attempt]);
 
   return <dialog ref={dialog} onClose={close} aria-labelledby="comparison-title" className="proof-modal source-modal">
     <div className="desk-line">
@@ -195,10 +155,14 @@ export function SourceCheck({ edition, editions, result, brand, claim, copy, clo
     <strong>{edition.text}</strong>
     <p>{brand.name} · {claim === "first" ? "첫 등장" : "언급"} · 선택한 측정 주 {edition.week}</p>
     {state.status !== "ready" && <SourceStatus state={state} week={edition.week}
-      retry={() => { setState({ status: "loading" }); setAttempt(n => n + 1); }}
+      retry={retry}
       useSaved={() => dialog.current?.close()} />}
     {state.status === "ready" && <>
       <p className="checked-at">{state.source === "cache" ? "서버 캐시 · 30분 이내" : "GenRank API v2 직접 조회"} · {measuredAt(new Date(state.checkedAt).toISOString())}</p>
+      {activate && <button className="ink-button activate-source" onClick={() => {
+        activate();
+        dialog.current?.close();
+      }}>이 원문으로 교정하기</button>}
       <Comparison {...{ edition, result, brand, claim, copy }} current={state.current} fallback={false} />
     </>}
     {state.status === "error" && baseline && <>

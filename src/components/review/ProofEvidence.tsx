@@ -1,6 +1,15 @@
 import { ArrowUpRight, Check, ChevronDown, CircleHelp, Minus } from "lucide-react";
 import { cleanMarkdownForDisplay, withJosa } from "@/lib/utils";
-import { type Brand, type Claim, type Review, type ReviewRow } from "@/domain/review";
+import { type Brand, type Claim, type Edition, type Review, type ReviewRow } from "@/domain/review";
+import { GenRankSource } from "@/components/ui/GenRankSource";
+
+export function ProofLinks({ edition, brand }: { edition: Edition; brand?: Brand }) {
+  return <div className="proof-links" aria-label={edition.week + " 측정 주 출처"}>
+    <span>{edition.week} · v{edition.version}</span>
+    <GenRankSource page="q" slug={edition.slug} label="출처 GenRank.com" />
+    {brand && <GenRankSource page="e" slug={brand.slug} label={brand.name} />}
+  </div>;
+}
 
 export function ServiceMark({ row }: { row: ReviewRow }) {
   const icon = row.engine;
@@ -35,8 +44,8 @@ export function Highlight({ row, target }: { row: ReviewRow; target: string }) {
   </>}{end < text.length && "…"}</blockquote>;
 }
 
-export function Evidence({ brand, result, claim, open, onOpen }: {
-  brand: Brand; result: Review; claim: Claim;
+export function Evidence({ edition, brand, result, claim, open, onOpen }: {
+  edition: Edition; brand: Brand; result: Review; claim: Claim;
   open: string | null; onOpen: (id: string | null) => void;
 }) {
   const ordered = [...result.rows].sort((a, b) =>
@@ -56,6 +65,7 @@ export function Evidence({ brand, result, claim, open, onOpen }: {
         </div>;
       })}
     </div>
+    <ProofLinks edition={edition} brand={brand} />
     <div className="service-list">
       <div className="evidence-columns"><span>서비스</span><span>{claim === "first" ? "처음 나온 이름" : brand.name + " 등장"}</span><span>판정</span></div>
       {ordered.map((row, i) => {
@@ -76,6 +86,7 @@ export function Evidence({ brand, result, claim, open, onOpen }: {
             {row.text && <>
               <Highlight row={row} target={brand.name} />
               <div className="model">{row.model} · {measuredAt(row.measured)}</div>
+              <GenRankSource page="q" slug={edition.slug} label={"GenRank.com · " + edition.topic + " 질문 보기"} />
               <details>
                 <summary>원문 전체와 출처 {row.links.length}건 보기</summary>
                 <pre tabIndex={0} aria-label={row.service + " 답변 원문"}>{row.text}</pre>

@@ -1,8 +1,8 @@
 import { useRef, useState } from "react";
 import { ArrowLeftRight, ArrowUpRight, Check, ChevronDown, ChevronsRight, ClipboardCopy, Eye, Minus, RotateCcw } from "lucide-react";
-import { comparePair, type Brand, type Claim, type PairIds, type Review, type ReviewRow } from "@/domain/review";
+import { comparePair, type Brand, type Claim, type Edition, type PairIds, type Review, type ReviewRow } from "@/domain/review";
 import { withJosa } from "@/lib/utils";
-import { ServiceMark } from "./ProofEvidence";
+import { ServiceMark, ProofLinks } from "./ProofEvidence";
 
 function finding(row: ReviewRow, claim: Claim) {
   return claim === "first" ? row.first?.name : row.rank ? `${row.rank}번째 등장` : "언급 없음";
@@ -20,8 +20,8 @@ function Marks({ rows, reveal }: { rows: ReviewRow[]; reveal: boolean }) {
   </span>;
 }
 
-export function PairStudy({ initial, result, brand, claim, inspect, copy }: {
-  initial: PairIds; result: Review; brand: Brand; claim: Claim;
+export function PairStudy({ initial, edition, result, brand, claim, inspect, copy }: {
+  initial: PairIds; edition: Edition; result: Review; brand: Brand; claim: Claim;
   inspect: (row: ReviewRow) => void; copy: (text: string, message: string) => void;
 }) {
   const [ids, setIds] = useState(initial);
@@ -94,6 +94,7 @@ export function PairStudy({ initial, result, brand, claim, inspect, copy }: {
         {previous && <p>{previous.service} → {chosen[0].service} · 일치한 답변이 2건에서 1건으로 바뀌었습니다.</p>}
       </div>}
     </div>
+    <ProofLinks edition={edition} />
     {!expanded ? <button className="reveal-pair" onClick={() => {
       setExpanded(true);
       requestAnimationFrame(() => {
