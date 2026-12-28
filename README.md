@@ -6,7 +6,21 @@
 
 [교정실 열기](https://citeray.vercel.app/) · [토스 주간 검토](https://citeray.vercel.app/review/personal-finance-apps-ko?week=2026-12-27&brand=토스&claim=first) · [카카오뱅크 재검토](https://citeray.vercel.app/review/financial-banks-best-general-3?week=2026-12-27&brand=카카오뱅크&claim=first#weekly)
 
-![토스가 두 번째로 나온 Claude의 응답과 교정 제안](docs/demo/wide-counter.png)
+## 두 답변만 봤다면?
+
+ChatGPT와 Gemini만 읽은 편집자는 “두 곳 모두 토스를 먼저 언급했다”고 쓸 수 있습니다. **나머지 4건 펼치기**를 누르면 다른 네 곳에서는 모두 뱅크샐러드가 먼저 나왔음을 확인할 수 있습니다. 여섯 곳 중 두 곳을 고르는 15가지 조합에서 토스가 두 번 다 앞선 경우는 이 한 쌍뿐입니다.
+
+![두 곳에서 일치한 표현을 전체 여섯 곳의 원문으로 검토하는 화면](docs/demo/wide-reveal.png)
+
+1. [이 버전을 실행](#첫-실행)하고 **두 답변 실험**에서 **나머지 4건 펼치기**를 누릅니다. **ChatGPT 대신 Claude 선택하기**를 누르면 고른 두 답변 중 일치하는 답변이 2건에서 1건으로 바뀝니다. 전체 응답 집계는 그대로입니다.
+2. **두 곳 모두 일치한 조합**을 열고 ‘한 곳만’을 선택하면 해당하는 8쌍을 살펴볼 수 있습니다. 서비스 이름 옆의 화살표로 [실제 반례](docs/demo/wide-counter.png)를 확인합니다.
+3. **검증 메모 복사**로 비교한 서비스, 조합 수, 전체 응답 기준 교정문과 질문 출처를 함께 가져갑니다. 모든 예시는 2026년 12월 27일 측정 주에 대한 결과입니다.
+
+<p>
+  <img src="docs/demo/phone-draft.png" alt="휴대폰에서 수정안 적용과 출처 포함 복사" width="245">
+  <img src="docs/demo/phone-study.png" alt="두 답변에서 전체로 확장해 누락한 네 응답을 확인하는 실험" width="245">
+  <img src="docs/demo/phone-api.png" alt="선택한 주의 저장본과 GenRank API가 반환한 응답의 등장 순서를 대조" width="245">
+</p>
 
 ## 한 문장 교정하기
 
@@ -45,6 +59,15 @@ npm run dev
 | [강남 치과 지도](http://localhost:3000/map?industry=services-health-dental&region=seoul-gangnam) | [지역 질문](https://www.genrank.com/ko-kr/q/services-health-dental--seoul-gangnam)에서 추출한 장소를 2~3곳 골라 추천 이유와 위치를 비교합니다. **전국 지도**에서 다른 지역을 탐색할 수 있습니다. |
 | 결과 공유 | 브랜드 또는 지역 화면에서 공유 버튼을 누르고 링크를 복사하거나 1200×630 PNG를 저장합니다. |
 
+## 최신 원문 대조
+
+- **최신 원문 대조**를 누르면 질문 식별자만 [서버의 조회 경로](src/app/api/review/latest/route.ts)로 보냅니다. 서버가 `GET /api/v2/questions/{slug}/results?language=ko`를 요청합니다. API 키와 사용자가 작성한 원고는 요청 주소에 포함하지 않습니다.
+- [응답 검증 코드](src/domain/review-source.ts)에서 지원 질문, 주차, 응답 상태와 여섯 서비스의 중복·누락을 검사하고 공개 필드만 남깁니다. [집계 코드](src/domain/review.ts)에서 저장본과 같은 기준으로 다시 계산합니다. **이 숫자를 어떻게 셌나요?**에서 서비스별 순서와 원문을 열 수 있습니다.
+- 대조 창은 선택한 주차를 유지한 채 좌우의 건수와 서비스별 순서, 원문·인용 링크 변경을 보여 줍니다. 순서 정보가 불완전하면 새 교정문을 제공하지 않습니다. 측정 방식이나 모델이 달라지면 두 수치를 비교할 때 주의하라는 안내가 나옵니다.
+- 서버는 각 질문의 검증된 결과만 메모리에 30분간 보관합니다. 조회 시각과 캐시 사용 여부를 표시합니다. 동시 요청은 하나로 합치며 자동 재시도는 하지 않습니다. 서버의 외부 요청은 8초, 브라우저의 대기는 11초로 제한합니다.
+- 약 1.8초부터 지연 안내를 표시합니다. [빈 결과 예시](docs/demo/phone-empty.png)는 테스트용 빈 응답으로 확인한 화면입니다. 네트워크 오류, 잘못된 응답, 시간 초과 등 다시 확인할 수 있는 경우 **다시 시도**를 제공합니다. 서버 키가 없거나 한도가 소진되면 실시간 대조가 불가능함을 표시합니다. 같은 브랜드의 저장본이 두 주 이상 있으면 두 주를 비교할 수 있습니다. 기존 원고와 보관함은 바뀌지 않습니다.
+- 최신 응답은 현재 대조 창에서만 사용합니다. 공유 주소와 보관함, 기본 교정실은 저장된 주차를 가리킵니다. 새 측정 주를 기본 교정실과 공유 주소에 반영하려면 아래의 수집과 빌드를 거칩니다.
+
 ## 데이터의 범위와 해석
 
 - 교정실의 [주간 원문](data/review-weeks.json)은 2026-12-20과 2026-12-27 측정 주의 일반 질문 3개, 총 36건입니다. [검토 로직](src/domain/review.ts)은 같은 질문과 주차의 서비스별 원문만 사용합니다. `role=answer`인 엔티티 ID로 언급을 세고 `rank=1`을 첫 등장으로 봅니다. 중복·원문 누락·순서 불명은 판정을 보류합니다. 등장은 브랜드 품질이나 추천 강도를 뜻하지 않습니다.
@@ -74,7 +97,7 @@ npm run dev
 
 | 변수 | 용도 |
 | --- | --- |
-| `GENRANK_API_KEY` | [GenRank API 키](https://www.genrank.com/api-key). 내장 자료 외 추가 조회와 수집에 사용합니다. |
+| `GENRANK_API_KEY` | [GenRank API 키](https://www.genrank.com/api-key). 서버에서 최신 원문 대조, 추가 조회와 수집에 사용합니다. 키가 없으면 교정실에서 저장된 주차끼리 대조할 수 있습니다. |
 | `GENRANK_DAILY_SOFT_CAP` | 서버에서 일일 추가 호출을 제한합니다. 응답 헤더에 실제 한도가 있으면 그 한도도 반영합니다. |
 | `NEXT_PUBLIC_SITE_URL` | 공개 사이트의 주소입니다. 배포 시 HTTPS 주소를 지정합니다. |
 | `NEXT_PUBLIC_NCP_MAPS_CLIENT_ID` | 네이버 지도 웹용 공개 식별자입니다. 실제 사이트 주소를 허용 도메인에 등록합니다. 기본 지도는 Leaflet과 OpenStreetMap으로도 열립니다. |

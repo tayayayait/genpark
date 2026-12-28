@@ -68,72 +68,52 @@ export function hasGenRankApiKey(): boolean {
   return Boolean(process.env.GENRANK_API_KEY && process.env.GENRANK_API_KEY.trim().length > 0);
 }
 
-/**
- * Server-side GenRank API v2 client with:
- * - L1 memory + L2 disk snapshot cache (6-day edition TTL)
- * - Singleflight request coalescing
- * - Atomic Quota Guard (prevents exhausting daily limits)
- * - 8s timeout + graceful null fallback on error
- */
-export async function fetchGenRankJson<T>(endpoint: string): Promise<T | null> {
-  const cached = readCache<T>(endpoint);
-  if (cached) {
-    return cached.data;
-  }
+type Upstream =
+  | { ok: true; data: unknown; etag: string | null }
+  | { ok: false; reason: "offline" | "quota" | "timeout" | "unavailable" | "empty" | "invalid" };
 
+/** Shared transport. The server builds the endpoint; callers own validation and cache lifetimes. */
+export async function requestGenRank(endpoint: string): Promise<Upstream> {
   const apiKey = process.env.GENRANK_API_KEY?.trim();
-  if (!apiKey) {
-    return null;
-  }
-
+  if (!apiKey) return { ok: false, reason: "offline" };
   const guard = getGlobalQuotaGuard();
-  if (!guard.canConsume(1)) {
-    return null;
-  }
-
-  return guard.singleflight<T | null>(`genrank:${endpoint}`, async () => {
-    // Re-check cache after waiting on singleflight
-    const rechecked = readCache<T>(endpoint);
-    if (rechecked) return rechecked.data;
-
-    if (!guard.tryConsume(1)) {
-      return null;
-    }
-
+  return guard.singleflight<Upstream>(`genrank:${endpoint}`, async () => {
+    if (!guard.tryConsume(1)) return { ok: false, reason: "quota" };
     const baseUrl = (process.env.GENRANK_API_BASE_URL || DEFAULT_BASE_URL).replace(/\/$/, "");
     const url = `${baseUrl}${endpoint.startsWith("/") ? endpoint : `/${endpoint}`}`;
-
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), 8000);
-
     try {
       const res = await fetch(url, {
-        headers: {
-          Authorization: `Bearer ${apiKey}`,
-          Accept: "application/json",
-        },
-        signal: controller.signal,
-        cache: "no-store",
+        headers: { Authorization: `Bearer ${apiKey}`, Accept: "application/json" },
+        signal: controller.signal, cache: "no-store", redirect: "error",
       });
-
       guard.syncFromHeaders({
         limit: res.headers.get("x-quota-limit"),
         remaining: res.headers.get("x-quota-remaining"),
         monthLimit: res.headers.get("x-quota-month-limit"),
         monthRemaining: res.headers.get("x-quota-month-remaining"),
       });
-
-      if (!res.ok) {
-        return null;
-      }
-
-      const json = (await res.json()) as T;
-      writeCache(endpoint, json, res.headers.get("etag"));
-      return json;
-    } catch {
-      return null;
+      if (res.status === 429) return { ok: false, reason: "quota" };
+      if (res.status === 204) return { ok: false, reason: "empty" };
+      if (!res.ok) return { ok: false, reason: "unavailable" };
+      const data: unknown = await res.json();
+      return { ok: true, data, etag: res.headers.get("etag") };
+    } catch (error) {
+      if (controller.signal.aborted) return { ok: false, reason: "timeout" };
+      return { ok: false, reason: error instanceof SyntaxError ? "invalid" : "unavailable" };
     } finally {
       clearTimeout(timeout);
     }
   });
+}
+
+// Existing brand and map callers keep their six-day cache and nullable API.
+export async function fetchGenRankJson<T>(endpoint: string): Promise<T | null> {
+  const cached = readCache<T>(endpoint);
+  if (cached) return cached.data;
+  const response = await requestGenRank(endpoint);
+  if (!response.ok) return null;
+  writeCache(endpoint, response.data, response.etag);
+  return response.data as T;
 }

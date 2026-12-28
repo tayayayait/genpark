@@ -1,10 +1,8 @@
-import { useState } from "react";
-import { ArrowUpRight, Check, ChevronDown, CircleHelp, Minus, MoveRight } from "lucide-react";
+import { ArrowUpRight, Check, ChevronDown, CircleHelp, Minus } from "lucide-react";
 import { cleanMarkdownForDisplay, withJosa } from "@/lib/utils";
-import { GenRankSource } from "@/components/ui/GenRankSource";
-import { servicePairs, type Brand, type Claim, type Edition, type Review, type ReviewRow } from "@/domain/review";
+import { type Brand, type Claim, type Review, type ReviewRow } from "@/domain/review";
 
-function ServiceMark({ row }: { row: ReviewRow }) {
+export function ServiceMark({ row }: { row: ReviewRow }) {
   const icon = row.engine;
   return <span className={`service-mark ${icon}`} aria-hidden="true">
     {icon === "claude" ? <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4">
@@ -17,7 +15,7 @@ function ServiceMark({ row }: { row: ReviewRow }) {
   </span>;
 }
 
-function measuredAt(iso: string) {
+export function measuredAt(iso: string) {
   const date = new Date(iso);
   if (!Number.isFinite(date.getTime())) return "시각 미확인";
   return new Intl.DateTimeFormat("ko-KR", {
@@ -26,7 +24,7 @@ function measuredAt(iso: string) {
   }).format(date) + " KST";
 }
 
-function Highlight({ row, target }: { row: ReviewRow; target: string }) {
+export function Highlight({ row, target }: { row: ReviewRow; target: string }) {
   const text = cleanMarkdownForDisplay(row.text);
   const keyword = row.first?.name || target;
   const at = text.indexOf(keyword);
@@ -37,17 +35,13 @@ function Highlight({ row, target }: { row: ReviewRow; target: string }) {
   </>}{end < text.length && "…"}</blockquote>;
 }
 
-export function Evidence({ edition, brand, result, claim, open, onOpen }: {
-  edition: Edition; brand: Brand; result: Review; claim: Claim;
+export function Evidence({ brand, result, claim, open, onOpen }: {
+  brand: Brand; result: Review; claim: Claim;
   open: string | null; onOpen: (id: string | null) => void;
 }) {
   const ordered = [...result.rows].sort((a, b) =>
     Number(!a.issue) - Number(!b.issue) || Number(a.match) - Number(b.match));
   return <aside className="evidence" id="responses" aria-label="AI 응답 근거">
-    <div className="desk-line">
-      <h2>AI 응답 대조 <span>{result.total}건</span></h2>
-      <GenRankSource page="q" slug={edition.slug} />
-    </div>
     <div className="tally">
       {(["mention", "first"] as const).map(key => {
         const value = key === "first" ? result.firsts : result.mentions;
@@ -97,29 +91,4 @@ export function Evidence({ edition, brand, result, claim, open, onOpen }: {
     </div>
     <p className="method-note">첫 등장은 GenRank가 기록한 답변 속 이름의 순서입니다. 추천 강도나 제품 품질을 뜻하지 않습니다.</p>
   </aside>;
-}
-
-export function PairStudy({ result, brand }: { result: Review; brand: Brand }) {
-  const pairs = servicePairs(result);
-  const [filter, setFilter] = useState(2);
-  if (!pairs.length) return null;
-  const groups = [2, 1, 0].map(count => pairs.filter(pair => pair.firsts === count));
-  const labels = ["두 곳 모두", "한 곳만", "두 곳 다 아님"];
-  const selected = groups[2 - filter];
-  return <section className="study">
-    <h2>두 답변만 봤다면?</h2>
-    <p>{result.n}개 응답에서 두 개씩 고르면 {pairs.length}쌍입니다. 그중 두 곳 모두 {withJosa(brand.name, "을/를")} 먼저 언급한 경우는 <b>{groups[0].length}쌍</b>입니다.</p>
-    <div className="pair-options">
-      {groups.map((group, i) => <button key={i} aria-pressed={filter === 2 - i} onClick={() => setFilter(2 - i)}>
-        <span>{labels[i]} <b>{group.length}쌍</b></span>
-        <span className="pair-strip" aria-hidden>{pairs.map((_, idx) => <i className={idx < group.length ? "filled" : ""} key={idx} />)}</span>
-      </button>)}
-    </div>
-    <ul className="pair-result" aria-live="polite">
-      {selected.length ? selected.map(({a, b}) =>
-        <li key={a.id + b.id}><span>{a.service} · {b.service}</span><MoveRight size={14} /><b>{a.first?.name} · {b.first?.name}</b></li>
-      ) : <li>이 조합에 해당하는 응답이 없습니다.</li>}
-    </ul>
-    <small>수집된 응답을 재조합했습니다. 다음 답변의 확률을 나타내지 않습니다.</small>
-  </section>;
 }

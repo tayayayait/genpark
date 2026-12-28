@@ -161,7 +161,38 @@ export function servicePairs(review: Review) {
   if (review.hold) return [];
   return review.rows.flatMap((a, i) => review.rows.slice(i + 1).map(b => ({
     a, b, firsts: Number(a.rank === 1) + Number(b.rank === 1),
+    matches: Number(a.match) + Number(b.match),
   })));
+}
+
+export type PairIds = [string, string];
+
+export function defaultPair(review: Review): PairIds | null {
+  if (review.hold || review.n < 3) return null;
+  // Always start with the same readers' choices, regardless of which brand wins.
+  const { rows } = review;
+  const first = rows.find(row => row.engine === "chatgpt") ?? rows[0];
+  const other = rows.find(row => row.engine === "gemini" && row !== first) ?? rows.find(row => row !== first)!;
+  return [first.id, other.id];
+}
+
+export function comparePair(review: Review, [idA, idB]: PairIds) {
+  if (review.hold || review.n < 3 || idA === idB) return null;
+  const a = review.rows.find(row => row.id === idA);
+  const b = review.rows.find(row => row.id === idB);
+  if (!a || !b) return null;
+  const chosen = [a, b];
+  const remaining = review.rows.filter(row => !chosen.includes(row));
+  const hits = chosen.filter(row => row.match).length;
+  const remainingHits = remaining.filter(row => row.match).length;
+  const pairs = servicePairs(review);
+  const unanimousPairs = pairs.filter(pair => pair.matches === 2).length;
+  // Count only single replacements of the original pair, not all possible pairs.
+  const swapsLost = hits === 2 ? 2 * (remaining.length - remainingHits) : 0;
+  return {
+    chosen, remaining, hits, remainingHits, pairs, unanimousPairs, swapsLost,
+    overturned: hits === 2 && remainingHits !== remaining.length,
+  };
 }
 
 export function compareEditions(previous: Edition, current: Edition, brand: Brand, claim: Claim) {

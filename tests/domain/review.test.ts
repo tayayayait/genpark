@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import raw from "../../data/review-weeks.json";
 import {
-  compareEditions, manuscript, matchManuscript, prepareEdition, reviewPath, reviewSentence,
+  compareEditions, comparePair, defaultPair, manuscript, matchManuscript, prepareEdition, reviewPath, reviewSentence,
   servicePairs, type RawQuestion,
 } from "@/domain/review";
 import { readReview } from "@/infrastructure/genrank/reviews";
@@ -40,6 +40,43 @@ describe("CiteRay weekly proof sheet", () => {
     expect(diff.changes.filter(x => x.changed).map(x => x.row.engine)).toContain("chatgpt");
     expect(compareEditions(current.edition, current.edition, current.brand, "first")).toBeNull();
     expect(compareEditions(earlier.edition, toss.edition, toss.brand, "first")).toBeNull();
+  });
+
+  it("tests the selected pair against the omitted answers, for both kinds of claim", () => {
+    const { edition, brand } = toss;
+    const review = reviewSentence(edition, brand, "first");
+    const ids = defaultPair(review)!;
+    const sample = comparePair(review, ids)!;
+    expect(sample.chosen.map(row => row.engine)).toEqual(["chatgpt", "gemini"]);
+    expect(sample).toMatchObject({ hits: 2, remainingHits: 0, overturned: true, unanimousPairs: 1, swapsLost: 8 });
+    expect(sample.remaining.map(r => r.first?.name)).toEqual(Array(4).fill("뱅크샐러드"));
+    const mixed = comparePair(review, [ids[0], sample.remaining[0].id])!;
+    expect(mixed).toMatchObject({ hits: 1, remainingHits: 1, overturned: false });
+    const mention = comparePair(reviewSentence(edition, brand, "mention"), ids)!;
+    expect(mention).toMatchObject({ hits: 2, remainingHits: 4, overturned: false, unanimousPairs: 15, swapsLost: 0 });
+    expect(comparePair(review, [ids[0], ids[0]])).toBeNull();
+    expect(comparePair(review, ["wrong", ids[0]])).toBeNull();
+  });
+
+  it("partitions every complete pair correctly without assuming a particular service or winner", () => {
+    for (const q of raw.map(prepareEdition)) {
+      for (const brand of q.brands) for (const claim of ["first", "mention"] as const) {
+        const review = reviewSentence(q, brand, claim);
+        if (review.hold) {
+          expect(defaultPair(review)).toBeNull();
+          expect(comparePair(review, [q.rows[0].id, q.rows[1].id])).toBeNull();
+          continue;
+        }
+        const k = claim === "first" ? review.firsts : review.mentions;
+        for (const { a, b } of servicePairs(review)) {
+          const pair = comparePair(review, [b.id, a.id])!;
+          expect(pair.hits + pair.remainingHits).toBe(k);
+          expect(pair.unanimousPairs).toBe(k < 2 ? 0 : k * (k - 1) / 2);
+          expect(pair.overturned).toBe(pair.hits === 2 && k < review.n);
+          expect(new Set([...pair.remaining, ...pair.chosen].map(r => r.id)).size).toBe(review.total);
+        }
+      }
+    }
   });
 
   it("holds the real incomplete loan response instead of filling it with a ranking", () => {
