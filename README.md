@@ -6,6 +6,8 @@
 
 [교정실 열기](https://citeray.vercel.app/) · [토스 주간 검토](https://citeray.vercel.app/review/personal-finance-apps-ko?week=2026-12-27&brand=토스&claim=first) · [카카오뱅크 재검토](https://citeray.vercel.app/review/financial-banks-best-general-3?week=2026-12-27&brand=카카오뱅크&claim=first#weekly)
 
+**[발행 후 점검 시연 · 한국어 음성 및 자막](https://www.youtube.com/watch?v=bvcrzRBhnJM)** · [00:03 발행 기록](https://www.youtube.com/watch?v=bvcrzRBhnJM&t=3s) · [00:10 정정 알림과 반례](https://www.youtube.com/watch?v=bvcrzRBhnJM&t=10s) · [00:30 정정문 복사](https://www.youtube.com/watch?v=bvcrzRBhnJM&t=30s) · [00:36 모바일 비교 보류](https://www.youtube.com/watch?v=bvcrzRBhnJM&t=36s)
+
 ## 지난 호에 잘못 썼다면?
 
 [이 버전을 실행](#첫-실행)한 뒤 **발행 후 점검**을 엽니다. 아직 발행 기록이 없으면 실제 주간 응답을 사용한 두 예시가 열립니다. 예시는 개인 기록에 저장되지 않습니다.
@@ -33,7 +35,11 @@
 
 **발행 기록과 개인정보** · 발행물 이름은 선택 사항입니다. 이 브라우저의 로컬 저장소에 선택한 표준 문장 또는 교정문과 당시 공개 원문·인용 링크, 검토 상태를 최대 24건 보관합니다. 편집 중인 자유 입력 원고는 저장하지 않습니다. 브라우저 데이터를 지우면 기록도 사라집니다. 다른 기기와 동기화하거나 창을 닫은 동안 알림을 보내지 않습니다.
 
-## 이전 버전 시연
+## 시연 환경
+
+[발행 후 점검 영상](https://www.youtube.com/watch?v=bvcrzRBhnJM)은 [기능 커밋](https://github.com/tayayayait/genpark/commit/c8e6ff8dc9ca5bac7bfb0d31661337f44fb782b6)의 로컬 빌드에서 실제 GenRank 응답으로 녹화했습니다. 모닝레터 12호는 시연용 발행물입니다. Playwright로 PC와 휴대폰 크기의 화면을 녹화하고 Python, Pillow, FFmpeg로 편집했습니다. 앞선 시연을 위해 OpenAI Sound로 만든 한국어 AI 음성을 이번 화면에 맞춰 재편집했습니다.
+
+### 이전 버전 시연
 
 **[한국어 음성으로 시연 영상 보기](https://www.youtube.com/watch?v=V34zXs1xG40)** · [00:13 두 답변 실험](https://www.youtube.com/watch?v=V34zXs1xG40&t=13s) · [00:37 출처 포함 복사](https://www.youtube.com/watch?v=V34zXs1xG40&t=37s) · [00:49 주차별 원문 대조](https://www.youtube.com/watch?v=V34zXs1xG40&t=49s)
 
