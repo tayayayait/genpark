@@ -1,13 +1,32 @@
 import { createElement } from "react";
-import { renderToStaticMarkup } from "react-dom/server";
+import { renderToStaticMarkup, renderToString } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { ProofLinks } from "@/components/review/ProofEvidence";
+import { SourceTrail } from "@/components/review/SourceCheck";
 import { reviewMetadata } from "@/components/review/ReviewScreen";
 import { questionSource, reviewSentence } from "@/domain/review";
 import { auditPublication, readPublications } from "@/domain/publication";
 import { editions, latestByQuestion, publicationExamples } from "@/infrastructure/genrank/reviews";
 
 describe("proof next to the judgment", () => {
+  it("keeps complete API paths searchable in hydratable HTML", () => {
+    for (const edition of editions) {
+      const brand = edition.brands[0];
+      const html = renderToString(createElement(SourceTrail, {
+        edition, brand, claim: "first", result: reviewSentence(edition, brand, "first"),
+        inspect: () => {}, run: () => {},
+      }));
+      expect(html).toContain("GET https://www.genrank.com/api/v2/questions/" + edition.slug + "/results?language=ko");
+      expect(html).toContain("GET /api/review/latest?slug=" + edition.slug);
+    }
+  });
+  it("ties the shared reading example to the public week without any local reading choices", () => {
+    const page = reviewMetadata("financial-banks-best-general-3", { week: "2026-12-20" }, true);
+    expect(page.description).toContain("3곳에서 5곳");
+    const image = JSON.stringify(page.openGraph?.images);
+    expect(image).toContain("2026-12-20");
+    expect(image).not.toMatch(/reading|selected|checked|label/);
+  });
   it("binds the displayed week, question, version and brand to the same copied evidence", () => {
     for (const edition of editions) {
       const brand = edition.brands[0];

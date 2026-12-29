@@ -7,6 +7,8 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { SourceStatus } from "@/components/review/SourceCheck";
 import { GET } from "@/app/api/review/latest/route";
 import * as quota from "@/infrastructure/genrank/quota-guard";
+import { readFileSync } from "node:fs";
+import { fetchReview } from "@/components/review/useReviewSources";
 
 const slug = "personal-finance-apps-ko";
 const sample = archive.find(q => q.question.slug === slug && q.week_start === "2026-12-27")!;
@@ -100,6 +102,26 @@ describe("server-only latest question route", () => {
     vi.unstubAllGlobals();
     vi.unstubAllEnvs();
     vi.useRealTimers();
+  });
+
+  it("documents both real request paths and recovers after an empty response", async () => {
+    const intro = readFileSync("README.md", "utf8").split("\n").slice(0, 15).join("\n");
+    const bank = archive.find(q => q.question.slug === "financial-banks-best-general-3" && q.week_start === sample.week_start)!;
+    const local = "/api/review/latest?slug=" + bank.question.slug;
+    const remote = "https://www.genrank.com/api/v2/questions/" + bank.question.slug + "/results?language=ko";
+    expect(intro).toContain("GET " + local);
+    expect(intro).toContain("GET " + remote);
+    expect(intro).toMatch(/npm ci.+npm run dev/);
+    vi.stubEnv("GENRANK_API_BASE_URL", "");
+    upstream.mockImplementationOnce(input => GET(new Request("http://localhost" + input)))
+      .mockResolvedValueOnce(new Response(null, { status: 204 }))
+      .mockImplementationOnce(input => GET(new Request("http://localhost" + input)))
+      .mockResolvedValueOnce(Response.json(bank));
+    const load = () => fetchReview(bank.question.slug, bank.week_start, new AbortController().signal);
+    expect(await load()).toEqual({ status: "error", reason: "empty" });
+    expect(await load()).toMatchObject({ status: "ready", source: "api", current: { slug: bank.question.slug } });
+    expect(upstream.mock.calls.map(([url]) => url)).toEqual([local, remote, local, remote]);
+    expect(upstream.mock.calls[0][1]?.headers).toBeUndefined();
   });
 
   it("accepts no raw manuscript or arbitrary endpoint and skips upstream without credentials", async () => {

@@ -15,15 +15,18 @@ import {
   reviewSentence, reviewTopics, type Claim, type Edition, type ReviewRow, type Selection,
 } from "@/domain/review";
 import { deskReview } from "@/domain/desk-review";
+import type { ReadingChoice } from "@/domain/reading";
 import { useReviewSources, type Ready, type SourceState } from "./useReviewSources";
 import { Evidence, measuredAt, ProofLinks } from "./ProofEvidence";
 import { reasons, SourceCheck, SourceTrail } from "./SourceCheck";
 import { PairStudy } from "./PairStudy";
+import { ReadingDesk } from "./ReadingDesk";
 import { Shelf, useShelf, Weekly, type Latest } from "./ReviewHistory";
 import { checkIssues, PublicationDesk, RecordIssue, usePublications } from "./PublicationDesk";
 import { priorities, type Publication } from "@/domain/publication";
 import "./proof.css";
 import "./publication.css";
+import "./reading.css";
 
 function Picker({ label, value, items, select }: {
   label: string; value: string; items: [string, string][]; select: (value: string) => void;
@@ -81,6 +84,13 @@ export function ReviewDesk({ initial, editions, latest, examples, pinned }: {
   const target = ready?.current.brands.find(b => b.id === brand.id);
   const canActivate = ready && target && (!live || source !== ready);
   const activeKey = reviewPath(selection) + (live ? source?.checkedAt : "archive");
+  const readingKey = edition.slug + edition.week + edition.version + (live ? source?.checkedAt : "archive");
+  const reading = useRef<ReadingChoice>(null);
+  const recorder = useRef<{ open: (includeReading: boolean) => void }>(null);
+  function changeQuestion(slug: string) {
+    const week = !live && pinned ? "week=" + edition.week + "&" : "";
+    startTransition(() => router.push(`/review/${slug}?${week}claim=${claim}`, { scroll: false }));
+  }
   const effectiveWeeks = live ? [edition, ...editions.filter(q => q.week !== edition.week)] : editions;
   const pair = defaultPair(result);
   const [mobilePane, setMobilePane] = useState<"draft" | "pair" | "evidence">("draft");
@@ -114,6 +124,7 @@ export function ReviewDesk({ initial, editions, latest, examples, pinned }: {
   const needsCheck = sample ? [] : entries.filter(e => !e.data.pending && !e.audit.resolved && e.audit.status !== "keep");
   const due = needsCheck.length;
   const urgent = needsCheck[0];
+  const unfinished = book.items.find(item => item.reading?.selected.some(url => !item.reading?.checked.includes(url)));
   function showIssues(id: string) {
     setSelectedId(id);
     setTracking(true);
@@ -150,6 +161,15 @@ export function ReviewDesk({ initial, editions, latest, examples, pinned }: {
     });
   }
   function reveal() { if (critical) inspect(critical); }
+  function showDraft() {
+    setTracking(false);
+    setMobilePane("draft");
+    requestAnimationFrame(() => {
+      const sheet = document.getElementById("sheet");
+      sheet?.focus({ preventScroll: true });
+      sheet?.scrollIntoView({ block: "start" });
+    });
+  }
   async function copy(text: string, message?: string) {
     if (!text) return false;
     function preview(manual: boolean) {
@@ -185,7 +205,8 @@ export function ReviewDesk({ initial, editions, latest, examples, pinned }: {
       <div className="press-width mast-row">
         <Wordmark />
         <nav aria-label="주 메뉴">
-          <button aria-pressed={!tracking} onClick={() => setTracking(false)}>문장 교정실</button>
+          <button aria-pressed={!tracking} onClick={() => { setTracking(false); window.scrollTo({ top: 0 }); }}>인용 출처</button>
+          <button onClick={showDraft}>문장 교정실</button>
           <button aria-pressed={tracking} onClick={() => showIssues("")}>발행 후 점검 {due > 0 && <b>{due}</b>}</button>
           <Link href="/xray">브랜드 분석</Link>
           <Link href="/map">동네 지도</Link>
@@ -201,7 +222,7 @@ export function ReviewDesk({ initial, editions, latest, examples, pinned }: {
             onKeyDown={e => { if (e.key === "Escape") { e.currentTarget.open = false; e.currentTarget.querySelector("summary")?.focus(); } }}>
             <summary aria-label="메뉴"><Menu size={21} /></summary>
             <div onClick={() => { if (menu.current) menu.current.open = false; }}>
-              <button onClick={() => setTracking(false)}>문장 교정실</button>
+              <button onClick={showDraft}>문장 교정실</button>
               <button onClick={() => showIssues("")}>발행 후 점검</button>
               <Link href="/xray">브랜드 분석</Link>
               <Link href="/map">동네 지도</Link>
@@ -222,6 +243,10 @@ export function ReviewDesk({ initial, editions, latest, examples, pinned }: {
           sample={sample} copy={copy} leave={() => setTracking(false)} refresh={refresh} />
       </>}
       <div hidden={tracking}>
+      {unfinished?.reading && <button className="issue-alert reading-alert" onClick={() => showIssues(unfinished.id)}>
+        <b>이어서 검토</b><span>{unfinished.label} · {unfinished.snapshot.week_start}</span>
+        <strong>남은 글 {unfinished.reading.selected.filter(url => !unfinished.reading?.checked.includes(url)).length}편 <ArrowRight size={16} /></strong>
+      </button>}
       {urgent && <button className="issue-alert" onClick={() => showIssues(urgent.item.id)}>
         <b>점검할 문장 {due}건</b>
         <span>{urgent.item.label} · {urgent.audit.brand.name}</span>
@@ -232,7 +257,7 @@ export function ReviewDesk({ initial, editions, latest, examples, pinned }: {
           <h1>AI 인용 문장 <span>교정실<svg viewBox="0 0 144 14" preserveAspectRatio="none" aria-hidden>
             <path d="M3 10Q48 0 141 5M25 12Q69 5 124 8" fill="none" stroke="currentColor" strokeLinecap="round" strokeWidth="2.3"/>
           </svg></span></h1>
-          <p>뉴스레터 한 줄을 발행 전후로 AI 원문과 대조하세요.</p>
+          <p>뉴스레터 편집자를 위한 출처 검토와 문장 교정</p>
         </div>
         <div className="week-controls">
           <label className="week-picker">
@@ -255,24 +280,38 @@ export function ReviewDesk({ initial, editions, latest, examples, pinned }: {
       </div>
       <div className="feed-status" data-state={feed.status}>
         <span role="status">
-          {live && source ? <><i />{source.source === "cache" ? "GenRank 캐시" : "GenRank API"} · {measuredAt(new Date(source.checkedAt).toISOString())} 조회</> :
-            <>{edition.week} 저장본{pinned || pick === "archive" ? " 고정" : ""}</>}
+          {live && source ? <><i />{source.source === "cache" ? "서버 캐시" : "GenRank API"} · {measuredAt(new Date(source.checkedAt).toISOString())} 조회</> :
+            <>{pinned || pick === "archive" ? "고정 예시" : "저장본 사용"}</>}
+          {" · v" + edition.version}
           {feed.status === "loading" && " · 새 원문 확인 중…"}
           {feed.status === "slow" && " · 조회가 늦어지고 있습니다. 현재 자료로 교정할 수 있습니다."}
-          {feed.status === "error" && " · " + reasons[feed.reason][0]}
+          {feed.status === "error" && <> · {reasons[feed.reason][0]} <strong>{reasons[feed.reason][1]}</strong></>}
           {ready && !target && " · 새 응답에서 같은 브랜드가 확인되지 않아 저장본을 유지합니다."}
         </span>
+        <a className="source-path" href="#api-source">API 경로 보기</a>
         {canActivate && <button disabled={editing || pending} onClick={() => choose({ source: ready, brandId: target.id, claim })}>
           최신 응답으로 교정 <ArrowRight size={14} />
         </button>}
         {feed.status === "error" && feed.reason !== "offline" && feed.reason !== "quota" &&
           <button disabled={editing || pending} onClick={() => refresh(initial.slug)}>다시 시도</button>}
       </div>
-      <section id="sheet" className="proof-sheet" aria-label="문장과 근거 검토" aria-busy={pending}>
+      <div inert={pending || editing}>
+        <ReadingDesk key={readingKey} {...{ edition, result, inspect, copy, changeQuestion, reading }} draft={showDraft} lock={lockProof}
+          record={() => {
+            lockProof();
+            setMobilePane("draft");
+            requestAnimationFrame(() => recorder.current?.open(true));
+          }}/>
+      </div>
+      <div className="read-bridge">
+        <h2>원고와 답변 대조</h2>
+        <a href="#reading">인용 출처로 돌아가기 ↑</a>
+      </div>
+      <section id="sheet" tabIndex={-1} className="proof-sheet" aria-label="문장과 근거 검토" aria-busy={pending}>
         <fieldset className="toolbar" disabled={pending || editing}>
           <legend className="sr-only">검토 조건</legend>
           <Picker label="질문" value={edition.slug} items={reviewTopics.map(q => [q.slug, q.slug === edition.slug ? edition.text : q.topic])}
-            select={slug => startTransition(() => router.push(`/review/${slug}?${!live && pinned ? "week=" + edition.week + "&" : ""}claim=${claim}`, { scroll: false }))} />
+            select={changeQuestion} />
           <Picker label="브랜드" value={brand.slug} items={edition.brands.map(b => [b.slug, b.name])}
             select={brand => navigate({ brand })} />
           <Picker label="검토 표현" value={claim} items={Object.entries(claims)}
@@ -344,7 +383,8 @@ export function ReviewDesk({ initial, editions, latest, examples, pinned }: {
                   <Link2 size={17} /> 공유
                 </button></>}
                 {!reproducible && <small>저장본과 다른 자료입니다. 발행 기록에 근거를 보존하세요.</small>}
-                <RecordIssue {...{ edition, result, brand, claim, applied, book }} show={showIssues} />
+                <RecordIssue {...{ edition, result, brand, claim, applied, book, recorder }} show={showIssues}
+                  getReading={() => reading.current} />
               </div>
             </>}
           </article>
@@ -389,6 +429,7 @@ export function ReviewDesk({ initial, editions, latest, examples, pinned }: {
       </div>
       <section id="review-help">
         <h2>교정실 이용 방법</h2>
+        <p>첫 화면은 모임통장 질문의 고정 예시입니다. 인용 횟수가 높은 글부터 보여 줍니다. 읽을 수 있는 글 수를 바꿔 여러 답변에 걸친 조합을 찾거나 ‘변경’에서 한 편을 고정하세요. 답변 이름을 누르면 AI 원문을 읽을 수 있습니다. 인용 목록만으로 추천 이유나 사실 여부를 판단할 수는 없습니다.</p>
         <p>‘발행 후 점검’에서 이미 발행한 문장과 새 응답을 비교합니다. 지난 호의 사실이 틀렸다면 정정문을, 새 주차에 수치가 달라졌다면 후속 문구를 복사하세요. 측정 조건이 다르면 직접 비교를 보류합니다.</p>
         <p>‘두 답변 실험’에서 서비스를 두 곳 고르고 나머지 답변을 펼쳐 보세요. 이름을 누르면 해당 원문으로 이동합니다.</p>
         <p>질문과 브랜드를 고른 뒤 ‘모두 언급’과 ‘모두 먼저 언급’을 바꿔 보세요. 밑줄을 누르면 대조한 응답으로 이동합니다. 한 줄씩 펼쳐 원문과 연결된 출처를 확인하세요.</p>

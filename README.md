@@ -1,5 +1,46 @@
 # CiteRay · AI 인용 문장 교정실
 
+뉴스레터 편집자가 AI 답변에 인용된 글을 고르고, 실제 답변과 대조해 원고를 교정하고, 발행 후 변경까지 확인하는 도구입니다.
+
+**첫 실행** — Node.js 22에서 `npm ci` → `npm run dev` → [localhost:3000](http://localhost:3000). 키 없이도 저장한 예시가 열립니다. 최신 조회는 서버의 `GENRANK_API_KEY`를 사용합니다.
+
+| 실제 요청 | 경로 |
+|---|---|
+| [브라우저 → CiteRay](src/components/review/useReviewSources.ts) | `GET /api/review/latest?slug=financial-banks-best-general-3` |
+| [서버 → GenRank.com API v2](src/app/api/review/latest/route.ts) | `GET https://www.genrank.com/api/v2/questions/{slug}/results?language=ko` |
+| 모임통장 요청 예시 | `GET https://www.genrank.com/api/v2/questions/financial-banks-best-general-3/results?language=ko` |
+
+`responses[].citations[].url`로 인용 주소를 묶습니다. `response_text`와 `entities[]` 중 `role=answer`, `rank=1`로 첫 브랜드를 대조합니다. `week_start`, `methodology_version`으로 측정 조건을 확인합니다.
+
+최신 응답은 서버에서 30분간 재사용합니다. 지연·빈 응답·한도 초과 시 사용 중인 자료와 이유를 표시합니다. 고정한 예시와 편집 중인 내용은 사용자가 전환할 때까지 유지합니다.
+
+## 마감 전, 두 편만 읽는다면?
+
+2026년 12월 20일 주 [모임통장 질문](https://www.genrank.com/ko-kr/q/financial-banks-best-general-3)에 대한 AI 답변 여섯 개에는 링크가 32번 등장합니다. 서로 다른 URL은 24개입니다. 인용 횟수가 가장 높은 두 기사를 골랐더니 똑같은 세 곳이 두 기사를 인용했습니다.
+
+1. [첫 화면](http://localhost:3000)에서 한국경제와 녹색경제신문 옆의 01·02 열을 살펴보세요. 두 열에서 Claude, Gemini, Google AI 요약에만 표시가 있습니다.
+2. **글 바꿔 2곳 더 보기**를 누르면 두 번째 글만 바뀝니다. 네이버 AI 탭과 브리핑이 추가되고, 남은 답변은 ChatGPT입니다. **한 편 더 추천받기**로 6곳이 모두 포함됩니다.
+3. 글 제목 위 출처 이름은 외부 글을, 서비스 이름은 AI 원문을 엽니다. **변경**에서 읽을 글을 직접 고정하거나 제외하세요. 선택한 주소가 인용된 횟수만으로 그 주장의 사실 여부는 알 수 없습니다. 직접 읽은 글만 체크하세요.
+4. **검토 메모 복사**로 남은 답변과 링크를 넘기세요. **발행 기록에 저장**으로 문장과 출처 목록을 함께 보관하면 같은 브라우저에서 미검토 글을 이어서 읽을 수 있습니다.
+
+| [교체 전 · 3곳](docs/demo/reading-start.png) | [교체 후 · 5곳](docs/demo/reading-swap.png) |
+| --- | --- |
+| ![같은 세 곳이 인용한 두 기사](docs/demo/reading-start.png) | ![한 편 교체로 네이버 AI 탭과 브리핑이 추가된 화면](docs/demo/reading-swap.png) |
+
+<p>
+  <img src="docs/demo/reading-mobile.png" width="30%" alt="휴대폰에서 선택한 글을 인용한 다섯 답변과 남은 ChatGPT 확인" />
+  <img src="docs/demo/reading-resume.png" width="30%" alt="모닝레터 12호에서 남은 글 한 편을 이어서 검토하는 예시" />
+  <img src="docs/demo/reading-empty.png" width="30%" alt="테스트용 빈 응답에서 고정 자료가 유지되고 다시 시도할 수 있는 화면" />
+</p>
+
+**계산 기준** — [출처 추천 코드](src/domain/reading.ts)는 안전한 HTTP(S) 주소 전체를 비교합니다. 같은 답변 안의 중복은 한 번만 세고, 도메인이 같아도 쿼리가 다른 글은 구별합니다. 각 주소를 인용한 서비스 집합을 합치면서 최대 64가지 조합별로 가장 짧은 글 목록을 보존합니다. 고정한 글을 포함하고 제외한 글을 빼고 나서, 설정한 편수 이내에서 가장 많은 서비스를 포함하는 조합을 고릅니다. 같은 답변 수라면 더 짧은 목록을 우선합니다.
+
+**저장 자료와 최신 조회** — [저장한 응답](data/review-weeks.json)과 검증된 API 응답에 같은 계산을 적용합니다. 첫 화면은 12월 20일 주를 고정합니다. **최신 응답으로 교정**을 선택하면 자료에 맞춰 다시 계산합니다. [여섯 가지 사례의 회귀 테스트](tests/domain/reading.test.ts)와 [API 경로 및 실패 복구 검사](tests/infrastructure/latest-review.test.ts)는 `npm test`로 실행합니다.
+
+**같은 글, 다른 첫 이름** — [12월 27일 주 자산관리 앱](http://localhost:3000/review/personal-finance-apps-ko?week=2026-12-27&claim=first)의 ‘두 답변 실험’에서 **Gemini와 Google AI 요약 비교**를 누르세요. 두 답변 모두 [다이티 글](https://blog.dighty.com/trend/?bmode=view&idx=14176709)을 인용하지만 처음 언급한 브랜드는 각각 토스와 뱅크샐러드입니다. 이 링크가 추천 순서를 결정했는지는 알 수 없습니다.
+
+## 발행 후 점검과 이전 시연
+
 이미 보낸 뉴스레터에 “AI 여섯 곳 모두 토스를 **먼저** 언급했다”고 썼습니다. 다음 호에 정정문을 실어야 할까요? CiteRay는 편집자가 발행한 문장과 당시 답변을 함께 보관하고 새 응답과 대조합니다. 발행 당시 틀렸던 문장, 이후 수치가 바뀐 문장, 측정 조건이 달라 비교하기 힘든 문장을 구분합니다.
 
 **데이터 출처 [GenRank.com](https://www.genrank.com/ko-kr) API v2** · Next.js 15 App Router · React 19 · TypeScript
@@ -51,7 +92,7 @@ ChatGPT와 Gemini만 읽은 편집자는 “두 곳 모두 토스를 먼저 언�
 
 ![두 곳에서 일치한 표현을 전체 여섯 곳의 원문으로 검토하는 화면](docs/demo/wide-reveal.png)
 
-1. [이 버전을 실행](#첫-실행)하고 **두 답변 실험**에서 **나머지 4건 펼치기**를 누릅니다. **ChatGPT 대신 Claude 선택하기**를 누르면 고른 두 답변 중 일치하는 답변이 2건에서 1건으로 바뀝니다. 전체 응답 집계는 그대로입니다.
+1. [이 버전을 실행](#첫-실행)하고 [자산관리 앱 12월 27일 주](http://localhost:3000/review/personal-finance-apps-ko?week=2026-12-27&claim=first)의 **두 답변 실험**에서 **나머지 4건 펼치기**를 누릅니다. **ChatGPT 대신 Claude 선택하기**를 누르면 고른 두 답변 중 일치하는 답변이 2건에서 1건으로 바뀝니다. 전체 응답 집계는 그대로입니다.
 2. **두 곳 모두 일치한 조합**을 열고 ‘한 곳만’을 선택하면 해당하는 8쌍을 살펴볼 수 있습니다. 서비스 이름 옆의 화살표로 [실제 반례](docs/demo/wide-counter.png)를 확인합니다.
 3. **검증 메모 복사**로 비교한 서비스, 조합 수, 전체 응답 기준 교정문과 질문 출처를 함께 가져갑니다. 모든 예시는 2026년 12월 27일 측정 주에 대한 결과입니다.
 

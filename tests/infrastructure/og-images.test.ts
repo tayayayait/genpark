@@ -4,6 +4,7 @@ import { GET } from "@/app/api/og/[type]/route";
 
 describe("Korean share cards", () => {
   it.each([
+    ["review", "slug=financial-banks-best-general-3&brand=카카오뱅크&week=2026-12-20&claim=first"],
     ["review", "slug=personal-finance-apps-ko&brand=토스&week=2026-12-27&claim=first"],
     ["brand", "brand=토스"],
     ["region", "region=seoul-gangnam&industry=services-health-dental"],

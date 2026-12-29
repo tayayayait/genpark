@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { auditPublication, publicationProof, readPublications, type Publication, type Wording } from "@/domain/publication";
 import { prepareEdition, type Claim } from "@/domain/review";
 import { readReview } from "@/infrastructure/genrank/reviews";
+import { initialChoice, readingSources } from "@/domain/reading";
 
 const apps = readReview("personal-finance-apps-ko")!;
 const banks = readReview("financial-banks-best-general-3")!;
@@ -13,6 +14,19 @@ function issue(selected = apps, wording: Wording = "dated", claim: Claim = "firs
 }
 
 describe("published newsletter corrections", () => {
+  it("keeps reading progress with its original week and safely restores older records", () => {
+    const original = issue(earlier);
+    const before = auditPublication(original, banks.edition).before;
+    const choice = initialChoice(readingSources(before.rows));
+    const reading = { ...choice, checked: [choice.selected[1]] };
+    const [saved] = readPublications(JSON.parse(JSON.stringify([{ ...original, reading }])));
+    expect(saved.reading).toEqual(reading);
+    expect(saved.snapshot.week_start).toBe("2026-12-20");
+    expect(readPublications([original])[0]).not.toHaveProperty("reading");
+    const [recovered] = readPublications([{ ...original, reading: { ...reading, checked: ["https://untrusted.invalid/"] } }]);
+    expect(recovered).not.toHaveProperty("reading");
+    expect(recovered.sentence).toEqual(original.sentence);
+  });
   it("restores only validated evidence and local issue fields", () => {
     const original = issue();
     const values = readPublications([null, { ...original, snapshot: {} }, { ...original, brandId: "unknown" },

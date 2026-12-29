@@ -1,9 +1,8 @@
 import { ReviewScreen, reviewMetadata } from "@/components/review/ReviewScreen";
-import { reviewTopics } from "@/domain/review";
-
-const slug = reviewTopics[0].slug;
-export const metadata = reviewMetadata(slug, {}, true);
+const slug = "financial-banks-best-general-3";
+const example = { week: "2026-12-20", claim: "first" };
+export const metadata = reviewMetadata(slug, example, true);
 
 export default function HomePage() {
-  return <ReviewScreen slug={slug} />;
+  return <ReviewScreen slug={slug} query={example} />;
 }

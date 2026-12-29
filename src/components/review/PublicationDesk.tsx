@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useImperativeHandle, useRef, useState, type Ref } from "react";
 import { ArrowRight, Check, Copy, FileClock, Trash2, Undo2, X } from "lucide-react";
 import { toast } from "sonner";
 import {
@@ -8,6 +8,7 @@ import {
 import { manuscript, type Brand, type Claim, type Edition, type Review } from "@/domain/review";
 import { GenRankSource } from "@/components/ui/GenRankSource";
 import { Highlight, measuredAt, ServiceMark } from "./ProofEvidence";
+import { readingNote, readingPlan, readingSources, type ReadingChoice } from "@/domain/reading";
 
 const key = "citeray.review.publications.v1";
 function loadIssues() {
@@ -50,29 +51,38 @@ type Context = { edition: Edition; brand: Brand; claim: Claim; result: Review };
 type Book = ReturnType<typeof usePublications>;
 type Copy = (text: string, message?: string) => Promise<boolean>;
 
-export function RecordIssue({ edition, brand, result, claim, applied, book, show }: Context & {
+export function RecordIssue({ edition, brand, result, claim, applied, book, show, getReading, recorder }: Context & {
   applied: boolean; book: Book; show: (id: string) => void;
+  getReading: () => ReadingChoice | null; recorder: Ref<{ open: (includeReading: boolean) => void }>;
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const [wording, setWording] = useState<Wording>("dated");
   const [label, setLabel] = useState("");
   const [error, setError] = useState(false);
+  const [reading, setReading] = useState<ReadingChoice | null>(null);
+  const [include, setInclude] = useState(false);
+  function open(includeReading: boolean) {
+    const current = getReading();
+    setReading(current);
+    setInclude(includeReading || !!current?.checked.length);
+    setWording(applied || result.exceptions.length ? "dated" : "original");
+    setError(false);
+    dialog.current?.showModal();
+  }
+  useImperativeHandle(recorder, () => ({ open }));
   if (result.hold) return null;
   function save() {
     const proof = publicationProof(edition, brand, claim, wording);
     if (!proof) return;
-    const record = { ...proof, id: crypto.randomUUID(), label: label.trim() || edition.topic, created: Date.now() };
+    const record = { ...proof, id: crypto.randomUUID(), label: label.trim() || edition.topic, created: Date.now(),
+      ...(include && reading?.selected.length ? { reading } : {}) };
     if (!book.commit(entries => [record, ...entries])) return setError(true);
     dialog.current?.close();
     setLabel("");
     show(record.id);
   }
   return <>
-    <button className="track-button" aria-haspopup="dialog" onClick={() => {
-      setWording(applied || result.exceptions.length ? "dated" : "original");
-      setError(false);
-      dialog.current?.showModal();
-    }}><FileClock size={17} />발행 기록하기<ArrowRight size={15} /></button>
+    <button className="track-button" aria-haspopup="dialog" onClick={() => open(false)}><FileClock size={17} />발행 기록하기<ArrowRight size={15} /></button>
     <dialog ref={dialog} aria-labelledby="record-title" className="proof-modal record-modal">
       <div className="desk-line">
         <h2 id="record-title">어떤 문장을 발행했나요?</h2>
@@ -90,6 +100,10 @@ export function RecordIssue({ edition, brand, result, claim, applied, book, show
             {mode === "dated" ? result.suggestion : manuscript(edition, brand, claim)}</span>
         </label>)}
       </fieldset>
+      {!!reading?.selected.length && <label className="save-reading">
+        <input type="checkbox" checked={include} onChange={event => setInclude(event.target.checked)}/>
+        고른 글 {reading.selected.length}편과 직접 검토 여부도 저장
+      </label>}
       <small>이 브라우저에만 이름, 선택한 문장, {edition.week} 측정 주의 근거 {result.n}건을 저장합니다.</small>
       {error && <p role="alert">{book.items.length >= publicationLimit ? "이전 발행 기록을 먼저 정리하세요." : "브라우저 저장 공간을 확인하세요."}</p>}
       <button className="ink-button" onClick={save}>저장하고 바로 점검</button>
@@ -107,6 +121,40 @@ export function checkIssues(items: Publication[], source: (slug: string) => Chec
     Object.keys(priorities).indexOf(a.audit.status) - Object.keys(priorities).indexOf(b.audit.status));
 }
 type Entry = ReturnType<typeof checkIssues>[number];
+
+function RecordedReading({ item, audit, book, copy }: { item: Publication; audit: Audit; book: Book; copy: Copy }) {
+  const reading = item.reading;
+  if (!reading) return null;
+  const { before, after, then, next } = audit;
+  const pool = readingSources(before.rows);
+  const plan = readingPlan(before.rows, pool, reading);
+  const current = new Set(after?.rows.flatMap(row => row.links.map(link => link.url)));
+  const old = new Set(pool.map(s => s.url));
+  const added = [...current].filter(url => !old.has(url));
+  const removed = [...old].filter(url => !current.has(url));
+  function mark(url: string, checked: boolean) {
+    book.commit(items => items.map(p => {
+      if (p.id !== item.id || !p.reading) return p;
+      const previous = p.reading.checked.filter(u => u !== url);
+      return { ...p, reading: { ...p.reading, checked: checked ? [...previous, url] : previous } };
+    }));
+  }
+  return <section className="recorded-reading">
+    <h3>발행 당시 고른 글 · 남은 글 {plan.chosen.filter(s => !reading.checked.includes(s.url)).length}편</h3>
+    {plan.chosen.map(s => <div key={s.url}>
+      <a href={s.url} target="_blank" rel="noopener noreferrer">{s.title} ↗</a>
+      <label><input type="checkbox" checked={reading.checked.includes(s.url)}
+        onChange={e => mark(s.url, e.target.checked)} aria-label={s.title + " 검토 완료"}/>직접 검토</label>
+    </div>)}
+    <button onClick={() => copy(readingNote(then, plan, reading.checked), "검토 메모를 복사했습니다.")}>검토 메모 복사</button>
+    {next && after && <details>
+      <summary>{next.week} 주 인용 목록 · 추가 {added.length}편 · 빠짐 {removed.length}편</summary>
+      <p>인용 주소의 변화만 보여 줍니다. 글의 내용이나 발행한 문장의 진위는 직접 확인하세요.</p>
+      {[...added, ...removed].map(url => <a href={url} target="_blank" rel="noopener noreferrer" key={url}>
+        {old.has(url) ? "빠짐" : "추가"} · {url} ↗</a>)}
+    </details>}
+  </section>;
+}
 
 function EvidenceChange({ audit }: { audit: Audit }) {
   const { before, after, then, next, brand } = audit;
@@ -170,6 +218,7 @@ function IssueDetail({ entry: { item, audit, data }, book, copy, sample, refresh
     </div>
     <small>{sample ? "실제 주간 응답을 사용한 예시 · 저장되지 않음" : measuredAt(new Date(item.created).toISOString()) + " 기록"}</small>
     <blockquote>{item.sentence}</blockquote>
+    {item.reading && <RecordedReading {...{ item, audit, book, copy }} />}
     <div className="issue-counts">
       {([before, evidence] as const).map((r, i) => {
         const ed = i && !useOriginalWeek ? next : then;

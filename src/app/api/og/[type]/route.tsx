@@ -9,6 +9,7 @@ import {
 import { CHANNEL_META, type AiEngineId } from "@/domain/types";
 import { readReview } from "@/infrastructure/genrank/reviews";
 import { claims, reviewSentence } from "@/domain/review";
+import { initialChoice, readingPlan, readingSources } from "@/domain/reading";
 import { sanitizeSearchQuery } from "@/lib/utils";
 
 export const runtime = "nodejs";
@@ -51,6 +52,8 @@ export async function GET(
     if (!selected) return new Response("Review not found", { status: 404 });
     const { edition, brand } = selected;
     const r = reviewSentence(edition, brand, selected.claim);
+    const links = readingSources(r.rows);
+    const plan = readingPlan(r.rows, links, initialChoice(links));
     return new ImageResponse(
       <div style={{ width: 1200, height: 630, display: "flex", flexDirection: "column",
         backgroundColor: "#f7f6f1", color: "#202521", fontFamily, padding: 65, justifyContent: "space-between" }}>
@@ -60,6 +63,9 @@ export async function GET(
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 28 }}>
           <span style={{ fontSize: 42 }}>{edition.text}</span>
+          {plan.gain > 0 && <span style={{ fontSize: 31, color: "#165c4b" }}>
+            인용 글 {plan.chosen.length}편을 고르면 조합에 따라 AI {plan.size}곳 → {plan.size + plan.gain}곳
+          </span>}
           <span style={{ fontSize: brand.name.length > 15 ? 44 : 62 }}>{brand.name} · {claims[selected.claim]}</span>
           <span style={{ fontSize: 44, color: r.verdict === "표현 유지" ? "#165c4b" : "#be422c" }}>
             {r.verdict}   /   언급 {r.mentions} / {r.n}건   ·   첫 등장 {r.firsts} / {r.n}건

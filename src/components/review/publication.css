@@ -1,4 +1,9 @@
 .proof {
+  .source-path { text-decoration:underline; text-underline-offset:3px }
+  .feed-status strong { font-weight:550 }
+  #api-source { overflow-wrap:anywhere; scroll-margin:30px }
+  #api-source code { white-space:normal; overflow-wrap:anywhere }
+  #api-source strong { font-size:14px; color:var(--ink) }
   .mobile-follow { display:none }
   nav button,.mobile-follow {
     height:100%; position:relative; color:#515750; font-weight:650;

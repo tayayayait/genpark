@@ -1,0 +1,195 @@
+.proof {
+  .proof-head:not(.issue-heading) { align-items:center; margin:24px 0 0 }
+  .proof-head:not(.issue-heading) h1 { font-size:clamp(29px,3vw,40px) }
+  .proof-head:not(.issue-heading) p { font-size:15px }
+  .read-bridge,.read-caption,.read-actions,.read-number,.read-picker,.read-link a,
+  .read-outcome,.read-filters,.read-check,.read-check label,.read-actions button,
+  .read-check button,.read-next,.read-key,.read-option,.read-filters button,
+  .read-caption > span,.read-table b,.read-table button > span,.read-pair a,.read-budget {
+    display:flex; align-items:center; gap:8px;
+  }
+  .reading {
+    --reader-line:#dbdcd3;
+    background:#fffefa; border:1px solid #d7d9cf;
+    display:grid; grid-template-columns:minmax(0,1.13fr) minmax(0,1fr);
+    border-radius:14px; box-shadow:0 4px 13px #2727130b,0 1px 1px #27271312;
+    scroll-margin-top:12px; word-break:keep-all; overflow-wrap:anywhere;
+  }
+  .reading :is(button,a) { min-height:44px }
+  .read-picks,.read-ledger { padding:24px clamp(25px,2.6vw,40px); min-width:0 }
+  .read-picks { padding-bottom:20px }
+  .read-caption,.read-bridge { justify-content:space-between }
+  .read-caption { font-size:14px; min-height:46px; font-weight:700 }
+  .read-caption > span { color:var(--green) }
+  .read-topic { position:relative; display:flex; align-items:center; min-width:0 }
+  .read-topic select { appearance:none; padding-right:16px; font-weight:760; min-height:44px; max-width:140px; field-sizing:content; text-overflow:ellipsis }
+  .read-topic svg { position:absolute; right:0; pointer-events:none }
+  .read-caption i { height:3px; width:3px; background:currentColor; border-radius:50% }
+  .read-budget { font-weight:650; gap:0; padding:2px; border-radius:9px; background:#efefe8 }
+  .read-budget button { padding:0 11px; min-width:46px; color:var(--muted); border-radius:7px }
+  .read-budget button[aria-pressed=true] { background:white; box-shadow:0 1px 4px #34392925; color:var(--ink); font-weight:800 }
+  .read-budget button:disabled { opacity:.46; cursor:default }
+  .read-picks h2 { display:block; margin:15px 0 5px; font:700 clamp(29px,2.7vw,38px)/1.42 var(--serif); letter-spacing:-.065em }
+  .read-picks em { font-style:normal; color:var(--green); white-space:nowrap; position:relative }
+  .read-picks em::after { content:""; position:absolute; inset:auto -3px 0; border-top:3px solid #db6445; height:6px; border-radius:50%; transform:rotate(-3deg) }
+  .read-intro { color:var(--muted); font-size:15px }
+  .read-slots { margin-top:21px; border-top:1.4px solid #868b80 }
+  .read-slot { display:grid; grid-template-columns:auto minmax(0,1fr) auto; gap:15px; align-items:center; padding:10px 0 13px; border-bottom:1px solid var(--reader-line) }
+  .read-number { font:italic 25px Georgia,serif; color:var(--green); letter-spacing:-.04em }
+  .read-link { min-width:0 }
+  .read-link a { width:fit-content; max-width:100%; font-weight:760; font-size:18px; margin:-7px 0 -5px; gap:4px }
+  .read-link svg { color:var(--green); flex-shrink:0 }
+  .read-link span { display:block; font-size:14px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:var(--muted) }
+  .read-picker,.read-filters button,.read-undo,.read-extra { font-size:14px; font-weight:670; gap:4px; padding:0 6px; border-radius:6px; justify-content:center }
+  .read-picker { color:#50564e; min-width:45px }
+  .read-picker:hover,.read-filters button:hover,.read-undo:hover { background:#edf0e8 }
+  .read-outcome { gap:20px; margin:18px 0; min-height:52px }
+  .read-outcome strong { font:700 46px/1 Georgia,serif; white-space:nowrap; color:var(--green); letter-spacing:-.05em }
+  .read-outcome strong.needs-swap { color:var(--red) }
+  .read-outcome small,.read-outcome del { font:600 17px/1.4 var(--font-sans),sans-serif; color:#686c64; letter-spacing:-.02em }
+  .read-outcome del { text-decoration-color:var(--red); font-size:24px; margin-right:6px }
+  .read-outcome p { font-size:15px; font-weight:650; line-height:1.55 }
+  .read-outcome b { display:block; color:var(--green) }
+  .read-actions { flex-wrap:wrap; gap:10px }
+  .read-actions .ink-button { min-height:48px; padding-inline:21px; background:var(--green); color:white; font-weight:720; border:0 }
+  .read-actions .ink-button:hover { background:#104b3e }
+  .read-actions .read-undo { padding-inline:12px; color:#515952 }
+  .read-preview,.read-filters,.read-extra { color:var(--green); font-size:13px }
+  .read-preview { margin-top:9px }
+  .read-ledger { border-left:1px solid var(--reader-line); background:#f4f6ef; border-radius:0 14px 0 0 }
+  .read-ledger h3 { font-size:19px; letter-spacing:-.045em; font-weight:760 }
+  .read-ledger .read-caption a,.read-bridge a,.read-pair a,.read-next { font-size:13px; font-weight:650; color:var(--green) }
+  .read-table { display:grid; align-items:center; margin:12px 0 0 }
+  .read-table > span { font-size:13px; padding:6px 0; text-align:center; font-weight:650; color:#566359 }
+  .read-table > span:first-child { text-align:left }
+  .read-table button { grid-column:1/-1; display:grid; grid-template-columns:subgrid; align-items:center; height:auto; min-height:47px; padding:6px 0; border-top:1px solid #d7ded4; text-align:left }
+  .read-table button:last-child { border-bottom:1px solid #d7ded4 }
+  .read-table button:hover { background:#e9eee2 }
+  .read-table b { gap:10px; font-weight:650; font-size:15px }
+  .read-table button > span { justify-content:center; color:#a6afa3 }
+  .read-table button > svg { margin-left:auto; color:#768073 }
+  .read-match { width:25px; height:25px; padding:3px; background:#d6eadd; color:#105c48; border-radius:50% }
+  .read-table small { font-size:12px; color:var(--green); white-space:nowrap }
+  .read-key { color:#5b6359; font-size:13px; margin:13px 0; gap:4px }
+  .read-key svg { color:var(--green); flex-shrink:0 }
+  .read-remain { font-size:14px; font-weight:720; color:#343f36 }
+  .read-remain span { display:block; font-weight:520; color:#50594f; margin-top:2px }
+  .read-next { width:fit-content; font-size:14px; gap:4px }
+  .read-check { grid-column:1/-1; padding:11px clamp(22px,2.6vw,40px); border-top:1px solid var(--reader-line); font-size:14px; flex-wrap:wrap; gap:3px 22px }
+  .read-check input { width:18px; height:18px; accent-color:var(--green); flex:none }
+  .read-check label { cursor:pointer; min-height:44px; font-weight:550; max-width:100% }
+  .read-check button { margin-left:auto; font-size:14px }
+  .read-exports { display:flex; align-items:center; flex-wrap:wrap; gap:8px; margin-left:auto }
+  .read-store { color:var(--green); font-weight:680; gap:2px; justify-content:center }
+  .reading-alert { background:#edf5ed; color:var(--green); border-color:#b8cfbe }
+  .recorded-reading { background:#f3f6ee; border-radius:9px; padding:14px 19px; margin-block:14px; font-size:14px }
+  .recorded-reading h3 { font-size:16px; font-weight:750; margin-bottom:6px }
+  .recorded-reading > div { display:flex; align-items:center; justify-content:space-between; gap:7px 12px; flex-wrap:wrap; border-block-start:1px solid #dae2d6; padding:6px 0 }
+  .recorded-reading a { color:var(--green); overflow-wrap:anywhere; flex:1 1 205px; display:block; padding-block:7px }
+  .recorded-reading button,.recorded-reading summary { min-height:44px; font-weight:670; color:var(--green); padding-block:10px }
+  .recorded-reading label,.record-modal .save-reading { display:flex; align-items:center; min-height:44px; gap:6px; cursor:pointer }
+  .recorded-reading input,.record-modal .save-reading input { width:18px; height:18px; accent-color:var(--green); flex:none; margin:0 }
+  .record-modal .save-reading { margin-block:6px; padding:6px 0; font-size:14px }
+  .read-dialog { padding:0 23px 15px; max-width:min(570px,93vw); overscroll-behavior:contain }
+  .read-dialog .desk-line { position:sticky; top:0; padding:13px 0 9px; background:white; z-index:1 }
+  .read-dialog p { font-size:14px }
+  .read-dialog .read-filters { margin:5px 0 12px; flex-wrap:wrap }
+  .read-option { border-top:1px solid var(--rule) }
+  .read-option button { flex:1; text-align:left; padding:13px 5px; display:grid; gap:4px; font-size:14px }
+  .read-option button:disabled { background:#f5f6f1; cursor:default }
+  .read-option button:hover { background:#f2f7ee }
+  .read-option small { color:var(--green); font-size:13px }
+  .read-option a { display:grid; place-items:center; width:44px }
+  .read-bridge { margin:30px 0 12px }
+  .read-bridge h2 { font-size:22px }
+  .read-bridge a,.read-pair a { text-decoration:underline; text-underline-offset:4px }
+  .read-pair { margin:12px 0; background:#eff4ee; border-left:3px solid var(--green); padding:10px 13px; display:flex; align-items:center; flex-wrap:wrap; gap:0 15px }
+  .read-pair strong { width:100% }
+  .read-pair button { min-height:44px; color:var(--green); text-decoration:underline; font-weight:660; font-size:14px }
+  #sheet { scroll-margin-top:14px }
+}
+@media(prefers-reduced-motion:no-preference) {
+  .proof .read-new .read-match { animation:read-pop .48s ease-out both }
+  @keyframes read-pop { from { transform:scale(.5); opacity:.3 } 60% { transform:scale(1.15) } }
+}
+@media(max-width:1080px) {
+  .proof .mast-row { gap:18px }
+  .proof nav { gap:18px }
+  .proof .mast-actions { gap:12px }
+  .proof .read-picks,.proof .read-ledger { padding-inline:22px }
+}
+@media(max-width:960px) {
+  .proof {
+    nav { gap:14px }
+    .mast-row { gap:14px }
+    .reading { grid-template-columns:minmax(0,1fr) }
+    .read-ledger { border:0; border-top:1px solid var(--reader-line); border-radius:0 }
+    .read-check { grid-row:2; grid-column:1; padding-block:10px }
+    .read-check button { margin-left:0 }
+    .mast-actions .help { display:none }
+    .read-caption { flex-wrap:wrap }
+    .read-bridge { margin-top:22px }
+  }
+}
+@media(max-width:735px) {
+  .proof {
+    .proof-head:not(.issue-heading) { margin:16px 0 0; gap:3px }
+    .proof-head:not(.issue-heading) h1 { font-size:27px }
+    .proof-head:not(.issue-heading) p { font-size:13.5px }
+    .read-picks,.read-ledger { padding:14px 17px 18px }
+    .read-caption { font-size:13px; gap:5px }
+    .read-caption > span { gap:5px }
+    .read-topic select { max-width:114px }
+    .read-budget button { min-width:44px; padding-inline:6px }
+    .read-picks h2 { margin-top:10px; font-size:clamp(22px,6.15vw,29px) }
+    .read-intro { font-size:13px }
+    .read-slots { margin-top:14px }
+    .read-slot { gap:10px; padding:7px 0 10px }
+    .read-number { font-size:20px }
+    .read-link a { font-size:16px }
+    .read-link span { font-size:13px }
+    .read-outcome { gap:12px; margin:13px 0 }
+    .read-outcome p { font-size:14px }
+    .read-outcome strong { font-size:37px }
+    .read-outcome del { font-size:18px; margin-right:2px }
+    .read-outcome small { font-size:14px }
+    .read-actions { gap:6px }
+    .read-actions .ink-button { padding-inline:13px; font-size:14px; flex:1 }
+    .read-actions .read-undo { padding-inline:6px; font-size:13px }
+    .read-check { padding:12px 17px 16px; gap:0 12px; font-size:13px }
+    .read-check strong,.read-check button { width:100% }
+    .read-exports { width:100%; gap:2px }
+    .read-check .read-exports button { flex:1; font-size:13px; padding:0 5px }
+    .read-check label { font-size:13px }
+    .read-ledger h3 { font-size:17px }
+    .read-table b { font-size:14px; flex-wrap:wrap; gap:4px }
+    .read-table button { padding-block:9px }
+    .mast-actions { gap:5px }
+    .read-dialog { padding-inline:14px }
+    .read-dialog .read-filters { gap:4px }
+    .read-dialog .read-filters button { font-size:13px }
+  }
+}
+@media(max-width:370px) and (max-height:630px) {
+  .proof {
+    .proof-head:not(.issue-heading) p,.read-intro { display:none }
+    .read-picks { padding-block:8px 12px }
+    .read-outcome { margin:6px 0 }
+    .read-slots { margin-top:9px }
+    .read-slot { padding-block:4px 6px }
+    .read-picks h2 { margin-top:4px }
+  }
+}
+@media(max-width:370px) {
+  .proof {
+    .mast-actions { gap:2px }
+    .read-actions .ink-button { padding-inline:9px; gap:4px }
+    .read-budget button { min-width:44px; padding-inline:3px }
+    .read-caption > span { gap:3px }
+    .read-caption > span { font-size:12px }
+    .read-prefix { display:none }
+    .read-topic select { max-width:89px }
+    .read-dialog .read-filters { display:grid; grid-template-columns:1fr 1fr }
+    .read-picks,.read-ledger { padding-inline:12px }
+  }
+}

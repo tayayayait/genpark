@@ -27,12 +27,13 @@ export function SourceTrail({ edition, result, brand, claim, inspect, run }: Con
     <p>{brand.name} · {claim === "first" ? "첫 등장" : "언급"} <b>{claim === "first" ? result.firsts : result.mentions}/{result.n}건</b>
       {result.hold && " · 확인할 수 없는 응답이 있어 판정 보류"}</p>
     <ProofLinks edition={edition} brand={brand} />
-    <details className="api-trace">
-      <summary>API 경로와 집계 기준</summary>
-      <code>GET /api/v2/questions/{edition.slug}/results?language=ko</code>
+    <div className="api-trace" id="api-source" tabIndex={-1}>
+      <strong>GenRank API 경로와 집계 기준</strong>
+      <code>{`GET https://www.genrank.com/api/v2/questions/${edition.slug}/results?language=ko`}</code>
+      <p>{`브라우저에서는 GET /api/review/latest?slug=${edition.slug}로 질문 ID만 보냅니다.`} 서버에서 최신 자료를 확인하며 30분 이내에는 검증된 응답을 재사용합니다.</p>
       <p>측정 방식 v{edition.version} · 같은 질문과 주차의 응답에서 role이 answer인 항목만 확인합니다. 선택한 브랜드 ID가 있으면 언급, rank가 1이면 첫 등장입니다. 광고 순위나 품질 평가와 무관합니다.</p>
       <p>원문·순서가 빠진 응답은 집계에서 제외하고 확정 문장도 만들지 않습니다.</p>
-    </details>
+    </div>
     <button className="revisit" onClick={run} aria-haspopup="dialog"><RefreshCw size={15} /> 최신 원문 대조</button>
   </section>;
 }

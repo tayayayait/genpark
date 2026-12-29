@@ -33,6 +33,11 @@ export function PairStudy({ initial, edition, result, brand, claim, inspect, cop
   const sample = comparePair(result, ids);
   if (!sample) return null;
   const { chosen, remaining, hits, remainingHits, pairs, unanimousPairs, overturned, swapsLost } = sample;
+  const shared = pairs.flatMap(({ a, b }) => {
+    if (!a.first || !b.first || a.first.id === b.first.id) return [];
+    const common = a.links.find(link => b.links.some(other => other.url === link.url));
+    return common ? [{ a, b, common }] : [];
+  })[0];
   const replacement = overturned ? remaining.find(row => !row.match) : null;
   const target = withJosa(brand.name, "을/를") + (claim === "first" ? " 먼저 언급" : " 언급");
   const first = remaining[0].first;
@@ -60,6 +65,11 @@ export function PairStudy({ initial, edition, result, brand, claim, inspect, cop
 
   return <section className="pair-study" aria-label="두 답변과 전체 응답 비교">
     <h2 tabIndex={-1} ref={top}>두 답변만 봤다면?</h2>
+    {shared && <div className="read-pair">
+      <strong>같은 글을 인용해도 첫 이름이 달라요.</strong>
+      <button onClick={() => showPair([shared.a.id, shared.b.id])}>{shared.a.service}와 {shared.b.service} 비교</button>
+      <a href={shared.common.url} target="_blank" rel="noopener noreferrer">{shared.common.host} <ArrowUpRight size={13}/></a>
+    </div>}
     <p className="pair-intro">{claim === "first" ? "두 서비스에서 맨 먼저 나온 이름을 비교하세요." :
       `두 서비스의 답변에 ${withJosa(brand.name, "이/가")} 나오는지 확인하세요.`}</p>
     <div className="choice-pair">

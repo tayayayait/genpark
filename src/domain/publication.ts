@@ -1,5 +1,6 @@
 import { manuscript, prepareEdition, reviewSentence, type Brand, type Claim, type Edition, type RawQuestion } from "./review";
 import { compareSources, parseReviewSource } from "./review-source";
+import { readChoice, readingSources, type ReadingChoice } from "./reading";
 
 export type Wording = "original" | "dated";
 export type Publication = {
@@ -12,6 +13,7 @@ export type Publication = {
   sentence: string;
   snapshot: RawQuestion;
   handled?: string;
+  reading?: ReadingChoice;
 };
 export const publicationLimit = 24;
 
@@ -52,7 +54,9 @@ export function readPublications(value: unknown): Publication[] {
     const verified = reviewSentence(edition, brand, claim);
     if (verified.hold || sentence !== (wording === "dated" ? verified.suggestion : manuscript(edition, brand, claim))) return [];
     ids.add(id);
-    return [{ id, label, created, brandId, claim, wording, sentence, snapshot: parsed.data, handled }];
+    const reading = item.reading && readChoice(item.reading, readingSources(verified.rows));
+    return [{ id, label, created, brandId, claim, wording, sentence, snapshot: parsed.data, handled,
+      ...(reading ? { reading } : {}) }];
   });
 }
 
